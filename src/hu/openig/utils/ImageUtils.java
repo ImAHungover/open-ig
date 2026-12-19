@@ -7,6 +7,7 @@
  */
 package hu.openig.utils;
 
+import hu.openig.render.RenderTools;
 import java.awt.image.BufferedImage;
 
 /**
@@ -30,7 +31,25 @@ public final class ImageUtils {
      * @return the extracted sub-image
      */
     public static BufferedImage subimage(BufferedImage src, int x, int y, int w, int h) {
-        return src.getSubimage(x, y, w, h);
+        BufferedImage sub = src.getSubimage(x, y, w, h);
+        propagateLogicalSize(src, sub);
+        return sub;
+    }
+    /**
+     * Propagate HD logical scale from a parent sprite sheet to a sliced subimage.
+     * @param src the parent image
+     * @param sub the sliced subimage
+     */
+    private static void propagateLogicalSize(BufferedImage src, BufferedImage sub) {
+        int sw = src.getWidth();
+        int sh = src.getHeight();
+        int slw = RenderTools.logicalWidth(src);
+        int slh = RenderTools.logicalHeight(src);
+        if ((slw != sw || slh != sh) && sw > 0 && sh > 0) {
+            int lw = Math.max(1, Math.round(sub.getWidth() * (float)slw / sw));
+            int lh = Math.max(1, Math.round(sub.getHeight() * (float)slh / sh));
+            RenderTools.registerLogicalSize(sub, lw, lh);
+        }
     }
     /**
      * Returns an independent subimage of the given main image. copying data from the original image.
@@ -46,6 +65,7 @@ public final class ImageUtils {
         int[] tmp = new int[w * h];
         src.getRGB(x, y, w, h, tmp, 0, w);
         bimg.setRGB(0, 0, w, h, tmp, 0, w);
+        propagateLogicalSize(src, bimg);
         return bimg;
     }
     /**

@@ -47,14 +47,16 @@ public class TwoPhaseButton {
      */
     public void paintTo(Graphics2D g2) {
         if (visible) {
+            int lw = RenderTools.logicalWidth(phases[0]);
+            int lh = RenderTools.logicalHeight(phases[0]);
             if (!enabled) {
-                g2.drawImage(phases[0], x, y, null);
-                RenderTools.fill(g2, x, y, phases[0].getWidth(), phases[0].getHeight(), disabledPattern);
+                RenderTools.drawImageFitted(g2, phases[0], x, y, lw, lh);
+                RenderTools.fill(g2, x, y, lw, lh, disabledPattern);
             } else
             if (pressed) {
-                g2.drawImage(phases[1], x, y, null);
+                RenderTools.drawImageFitted(g2, phases[1], x, y, lw, lh);
             } else {
-                g2.drawImage(phases[0], x, y, null);
+                RenderTools.drawImageFitted(g2, phases[0], x, y, lw, lh);
             }
         }
     }
@@ -65,6 +67,6 @@ public class TwoPhaseButton {
      * @return true if within the button
      */
     public boolean test(int mx, int my) {
-        return enabled && visible && mx >= x && my >= y && mx < x + phases[0].getWidth() && my < y + phases[0].getHeight();
+        return enabled && visible && mx >= x && my >= y && mx < x + RenderTools.logicalWidth(phases[0]) && my < y + RenderTools.logicalHeight(phases[0]);
     }
 }

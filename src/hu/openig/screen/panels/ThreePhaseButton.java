@@ -58,17 +58,19 @@ public class ThreePhaseButton {
      * @param g2 the graphics object
      */
     public void paintTo(Graphics2D g2) {
+        int lw = RenderTools.logicalWidth(phases[0]);
+        int lh = RenderTools.logicalHeight(phases[0]);
         if (!enabled) {
-            g2.drawImage(phases[0], x, y, null);
-            RenderTools.fill(g2, x, y, phases[0].getWidth(), phases[0].getHeight(), disabledPattern);
+            RenderTools.drawImageFitted(g2, phases[0], x, y, lw, lh);
+            RenderTools.fill(g2, x, y, lw, lh, disabledPattern);
         } else
         if (pressed) {
-            g2.drawImage(phases[1], x, y, null);
+            RenderTools.drawImageFitted(g2, phases[1], x, y, lw, lh);
         } else
         if (selected) {
-            g2.drawImage(phases[2], x, y, null);
+            RenderTools.drawImageFitted(g2, phases[2], x, y, lw, lh);
         } else {
-            g2.drawImage(phases[0], x, y, null);
+            RenderTools.drawImageFitted(g2, phases[0], x, y, lw, lh);
         }
     }
     /**
@@ -78,7 +80,7 @@ public class ThreePhaseButton {
      * @return true if within the button
      */
     public boolean test(int mx, int my) {
-        return enabled && mx >= x && my >= y && mx < x + phases[0].getWidth() && my < y + phases[0].getHeight();
+        return enabled && mx >= x && my >= y && mx < x + RenderTools.logicalWidth(phases[0]) && my < y + RenderTools.logicalHeight(phases[0]);
     }
     /** Invoke the associated action if present. */
     public void invoke() {

@@ -289,7 +289,10 @@ public final class Startup {
                 "generic/ui/achievement.wav",
                 "generic/intro/intro_1.ani.gz"
                 ));
-        List<String> directDirs = Arrays.asList("data", "images", "audio", "video");
+        List<String> directDirs = Arrays.asList(
+                "data", "images", "audio", "video",
+                "assets-hd/images", "../assets-hd/images",
+                "assets-hd/video", "../assets-hd/video");
 
         File[] files = installDir.listFiles(new FilenameFilter() {
             @Override

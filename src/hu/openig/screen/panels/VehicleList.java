@@ -13,6 +13,7 @@ import hu.openig.core.Action1;
 import hu.openig.model.InventoryItem;
 import hu.openig.model.InventoryItemGroup;
 import hu.openig.model.ResearchType;
+import hu.openig.render.RenderTools;
 import hu.openig.render.TextRenderer;
 import hu.openig.screen.CommonResources;
 import hu.openig.ui.UIContainer;
@@ -111,7 +112,7 @@ public class VehicleList extends UIContainer {
                     list = new InventoryItemGroup(pii.type);
                     map.put(pii.type, list);
                 }
-                maxWidth = Math.max(maxWidth, pii.type.equipmentImage.getWidth());
+                maxWidth = Math.max(maxWidth, RenderTools.logicalWidth(pii.type.equipmentImage));
                 if (pii == selectedItem) {
                     list.index = list.items.size();
                 }
@@ -122,7 +123,7 @@ public class VehicleList extends UIContainer {
                 if (row++ > 0) {
                     maxHeight += 5;
                 }
-                int equipmentHeight = rt.equipmentImage.getHeight();
+                int equipmentHeight = RenderTools.logicalHeight(rt.equipmentImage);
                 maxHeight += Math.max(equipmentHeight, 27);
             }
         } else {
@@ -130,10 +131,10 @@ public class VehicleList extends UIContainer {
                 if (row++ > 0) {
                     maxHeight += 5;
                 }
-                int equipmentHeight = pii.type.equipmentImage.getHeight();
+                int equipmentHeight = RenderTools.logicalHeight(pii.type.equipmentImage);
 
                 maxHeight += Math.max(equipmentHeight, 27);
-                maxWidth = Math.max(maxWidth, pii.type.equipmentImage.getWidth());
+                maxWidth = Math.max(maxWidth, RenderTools.logicalWidth(pii.type.equipmentImage));
             }
         }
         yOffset = Math.max(0, Math.min(yOffset, maxHeight - height));
@@ -146,7 +147,7 @@ public class VehicleList extends UIContainer {
     public InventoryItem getItemAt(final int y) {
         int y0 = -yOffset;
         for (InventoryItem pii : items) {
-            int equipmentHeight = pii.type.equipmentImage.getHeight();
+            int equipmentHeight = RenderTools.logicalHeight(pii.type.equipmentImage);
             int rowHeight = Math.max(equipmentHeight, 27);
             if (y >= y0 && y < y0 + rowHeight) {
                 return pii;
@@ -163,7 +164,7 @@ public class VehicleList extends UIContainer {
     public InventoryItemGroup getGroupAt(final int y) {
         int y0 = -yOffset;
         for (Map.Entry<ResearchType, InventoryItemGroup> e : map.entrySet()) {
-            int eh = Math.max(e.getKey().equipmentImage.getHeight(), 27);
+            int eh = Math.max(RenderTools.logicalHeight(e.getKey().equipmentImage), 27);
             if (y >= y0 && y < y0 + eh) {
                 return e.getValue();
             }
@@ -275,10 +276,12 @@ public class VehicleList extends UIContainer {
                 if (row++ > 0) {
                     y += 5;
                 }
-                g2.drawImage(e.getKey().equipmentImage, 0, y, null);
+                int eiw = RenderTools.logicalWidth(e.getKey().equipmentImage);
+                int eih = RenderTools.logicalHeight(e.getKey().equipmentImage);
+                RenderTools.drawImageFitted(g2, e.getKey().equipmentImage, 0, y, eiw, eih);
                 if (selectedItem != null && selectedItem.type == e.getKey()) {
                     g2.setColor(Color.ORANGE);
-                    g2.drawRect(0, y, e.getKey().equipmentImage.getWidth() - 1, e.getKey().equipmentImage.getHeight() - 1);
+                    g2.drawRect(0, y, eiw - 1, eih - 1);
                 }
                 // damage and shield indicators
 
@@ -317,17 +320,19 @@ public class VehicleList extends UIContainer {
                         String.format("%d / %d", e.getValue().index + 1, e.getValue().items.size())
                 );
 
-                y += Math.max(e.getKey().equipmentImage.getHeight(), 27);
+                y += Math.max(eih, 27);
             }
         } else {
             for (InventoryItem pii : items) {
                 if (row++ > 0) {
                     y += 5;
                 }
-                g2.drawImage(pii.type.equipmentImage, 0, y, null);
+                int eiw = RenderTools.logicalWidth(pii.type.equipmentImage);
+                int eih = RenderTools.logicalHeight(pii.type.equipmentImage);
+                RenderTools.drawImageFitted(g2, pii.type.equipmentImage, 0, y, eiw, eih);
                 if (selectedItem == pii) {
                     g2.setColor(Color.ORANGE);
-                    g2.drawRect(0, y, pii.type.equipmentImage.getWidth() - 1, pii.type.equipmentImage.getHeight() - 1);
+                    g2.drawRect(0, y, eiw - 1, eih - 1);
                 }
 
                 // damage and shield indicators
@@ -356,7 +361,7 @@ public class VehicleList extends UIContainer {
 
                         7, TextRenderer.GREEN, pii.type.name);
 
-                y += Math.max(pii.type.equipmentImage.getHeight(), 27);
+                y += Math.max(eih, 27);
             }
         }
 

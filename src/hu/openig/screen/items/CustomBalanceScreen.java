@@ -58,7 +58,7 @@ public class CustomBalanceScreen extends ScreenBase {
     UISpinner moraleModeSpinner;
     @Override
     public void onResize() {
-        base.width = commons.common().infoEmptyTop.getWidth();
+        base.width = hu.openig.render.RenderTools.logicalWidth(commons.common().infoEmptyTop);
         base.y = 10;
         base.height = height - 60;
 

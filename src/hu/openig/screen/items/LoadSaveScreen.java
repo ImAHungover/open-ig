@@ -579,9 +579,9 @@ public class LoadSaveScreen extends ScreenBase implements LoadSaveScreenAPI {
         AffineTransform save0 = scaleDraw(g2, base, margin());
 
         if (settingsMode != SettingsPage.LOAD_SAVE) {
-            g2.drawImage(commons.background().setup, base.x, base.y, null);
+            RenderTools.drawImageFitted(g2, commons.background().setup, base.x, base.y, base.width, base.height);
         } else {
-            g2.drawImage(background, base.x, base.y, null);
+            RenderTools.drawImageFitted(g2, background, base.x, base.y, base.width, base.height);
 
             g2.setColor(new Color(0, 0, 0, 192));
             g2.fillRect(base.x + 10, base.y + 115, base.width - 20, base.height - 115 - 10);

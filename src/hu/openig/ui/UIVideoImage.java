@@ -61,7 +61,7 @@ public class UIVideoImage extends UIComponent implements SwappableRenderer {
         lock.lock();
         try {
             if (front != null) {
-                g2.drawImage(front, 0, 0, null);
+                hu.openig.render.RenderTools.drawImageFitted(g2, front, 0, 0, width, height);
             }
         } finally {
             lock.unlock();

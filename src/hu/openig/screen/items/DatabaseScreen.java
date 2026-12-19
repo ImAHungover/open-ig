@@ -144,8 +144,8 @@ public class DatabaseScreen extends ScreenBase {
             this.y = y;
             this.phases = phases;
             this.action = action;
-            width = phases[0].getWidth();
-            height = phases[0].getHeight();
+            width = RenderTools.logicalWidth(phases[0]);
+            height = RenderTools.logicalHeight(phases[0]);
         }
         /**
          * Paint to the given graphics object.
@@ -154,7 +154,7 @@ public class DatabaseScreen extends ScreenBase {
          * @param y0 the parent screen Y origin
          */
         void paintTo(Graphics2D g2, int x0, int y0) {
-            g2.drawImage(phases[selected ? phases.length - 1 : phase], x0 + x, y0 + y, null);
+            RenderTools.drawImageFitted(g2, phases[selected ? phases.length - 1 : phase], x0 + x, y0 + y, width, height);
         }
         /**
          * Test a point is within the button's area.
@@ -214,8 +214,7 @@ public class DatabaseScreen extends ScreenBase {
     @Override
     public void onInitialize() {
         base.setBounds(0, 0,
-
-                commons.database().background.getWidth(), commons.database().background.getHeight());
+                RenderTools.logicalWidth(commons.database().background), RenderTools.logicalHeight(commons.database().background));
 
         expandCollapse = new Timer(0, null);
         expandCollapse.setDelay(50);
@@ -391,45 +390,46 @@ public class DatabaseScreen extends ScreenBase {
      */
     public void prepare() {
         DatabaseGFX gfx = commons.database();
-        int r = max(gfx.recordMessage[0].getWidth(), gfx.aliens[0].getWidth(),
-                gfx.map[0].getWidth(), gfx.help[0].getWidth(), gfx.exit[0].getWidth());
+        int bgW = RenderTools.logicalWidth(gfx.background);
+        int r = max(RenderTools.logicalWidth(gfx.recordMessage[0]), RenderTools.logicalWidth(gfx.aliens[0]),
+                RenderTools.logicalWidth(gfx.map[0]), RenderTools.logicalWidth(gfx.help[0]), RenderTools.logicalWidth(gfx.exit[0]));
 
         int y = 53;
-        int x = gfx.background.getWidth() - r - 40;
+        int x = bgW - r - 40;
 
         buttons.clear();
 
-        recordMessage = new DatabaseButton(x, y + 0 * 28 - gfx.recordMessage[0].getHeight(), gfx.recordMessage, null);
-        aliens = new DatabaseButton(x, y + 1 * 28 - gfx.aliens[0].getHeight(), gfx.aliens, new Action0() {
+        recordMessage = new DatabaseButton(x, y + 0 * 28 - RenderTools.logicalHeight(gfx.recordMessage[0]), gfx.recordMessage, null);
+        aliens = new DatabaseButton(x, y + 1 * 28 - RenderTools.logicalHeight(gfx.aliens[0]), gfx.aliens, new Action0() {
             @Override
             public void invoke() {
                 doAliensClicked();
             }
         });
-        map = new DatabaseButton(x, y + 2 * 28 - gfx.map[0].getHeight(), gfx.map, new Action0() {
+        map = new DatabaseButton(x, y + 2 * 28 - RenderTools.logicalHeight(gfx.map[0]), gfx.map, new Action0() {
             @Override
             public void invoke() {
                 doMapClicked();
             }
         });
-        help = new DatabaseButton(x, y + 3 * 28 - gfx.help[0].getHeight(), gfx.help, new Action0() {
+        help = new DatabaseButton(x, y + 3 * 28 - RenderTools.logicalHeight(gfx.help[0]), gfx.help, new Action0() {
             @Override
             public void invoke() {
                 doHelpClicked();
             }
         });
-        exit = new DatabaseButton(x, y + 4 * 28 + 10 - gfx.exit[0].getHeight(), gfx.exit, null);
+        exit = new DatabaseButton(x, y + 4 * 28 + 10 - RenderTools.logicalHeight(gfx.exit[0]), gfx.exit, null);
 
-        r = max(gfx.bridge[0].getWidth(), gfx.info[0].getWidth(), gfx.starmap[0].getWidth(),
-                gfx.diplomacy[0].getWidth());
+        r = max(RenderTools.logicalWidth(gfx.bridge[0]), RenderTools.logicalWidth(gfx.info[0]), RenderTools.logicalWidth(gfx.starmap[0]),
+                RenderTools.logicalWidth(gfx.diplomacy[0]));
 
         y = 320;
-        x = gfx.background.getWidth() - r - 10;
+        x = bgW - r - 10;
 
-        bridge = new DatabaseButton(x, y + 0 * 34 - gfx.bridge[0].getHeight(), gfx.bridge, null);
-        info = new DatabaseButton(x, y + 1 * 34 - gfx.info[0].getHeight(), gfx.info, null);
-        starmap = new DatabaseButton(x, y + 2 * 34 - gfx.starmap[0].getHeight(), gfx.starmap, null);
-        diplomacy = new DatabaseButton(x, y + 3 * 34 - gfx.diplomacy[0].getHeight(), gfx.diplomacy, null);
+        bridge = new DatabaseButton(x, y + 0 * 34 - RenderTools.logicalHeight(gfx.bridge[0]), gfx.bridge, null);
+        info = new DatabaseButton(x, y + 1 * 34 - RenderTools.logicalHeight(gfx.info[0]), gfx.info, null);
+        starmap = new DatabaseButton(x, y + 2 * 34 - RenderTools.logicalHeight(gfx.starmap[0]), gfx.starmap, null);
+        diplomacy = new DatabaseButton(x, y + 3 * 34 - RenderTools.logicalHeight(gfx.diplomacy[0]), gfx.diplomacy, null);
 
         recordMessage.action = new Action0() {
             @Override
@@ -946,7 +946,7 @@ public class DatabaseScreen extends ScreenBase {
     public void draw(Graphics2D g2) {
         AffineTransform savea = scaleDraw(g2, base, margin());
         RenderTools.darkenAround(base, width, height, g2, 0.5f, true);
-        g2.drawImage(commons.database().background, base.x, base.y, null);
+        RenderTools.drawImageFitted(g2, commons.database().background, base.x, base.y, base.width, base.height);
 
         int x0 = base.x;
         int y0 = base.y;
@@ -971,10 +971,10 @@ public class DatabaseScreen extends ScreenBase {
         }
 
         if (pictureEdgeVisible) {
-            g2.drawImage(commons.database().pictureEdge[0], x0 + 4, y0 + 2, null);
-            g2.drawImage(commons.database().pictureEdge[1], x0 + 4 + 18 + 300, y0 + 2, null);
-            g2.drawImage(commons.database().pictureEdge[2], x0 + 4, y0 + 2 + 18 + 220, null);
-            g2.drawImage(commons.database().pictureEdge[3], x0 + 4 + 18 + 300, y0 + 2 + 18 + 220, null);
+            RenderTools.drawImageFitted(g2, commons.database().pictureEdge[0], x0 + 4, y0 + 2, 18, 18);
+            RenderTools.drawImageFitted(g2, commons.database().pictureEdge[1], x0 + 4 + 18 + 300, y0 + 2, 18, 18);
+            RenderTools.drawImageFitted(g2, commons.database().pictureEdge[2], x0 + 4, y0 + 2 + 18 + 220, 18, 18);
+            RenderTools.drawImageFitted(g2, commons.database().pictureEdge[3], x0 + 4 + 18 + 300, y0 + 2 + 18 + 220, 18, 18);
         }
         if (pictureFrameVisible) {
             int x1 = x0 + 4 + 8;
@@ -999,8 +999,8 @@ public class DatabaseScreen extends ScreenBase {
                 x1 = x0 + 4 + 8;
                 y1 = y0 + 2 + 8;
                 BufferedImage m = commons.database().shipMap[world().level - 1];
-                w1 = m.getWidth();
-                h1 = m.getHeight();
+                w1 = Math.min(m.getWidth(), 320);
+                h1 = Math.min(m.getHeight(), 240);
 
                 x2 = x1 + w1 * (mapPhaseCount - mapPhaseIndex) / mapPhaseCount / 2;
 
@@ -1009,7 +1009,7 @@ public class DatabaseScreen extends ScreenBase {
                 w2 = w1 * mapPhaseIndex / mapPhaseCount;
                 h2 = h1 * mapPhaseIndex / mapPhaseCount;
 
-                g2.drawImage(m, x2, y2, w2, h2, null);
+                RenderTools.drawImageFitted(g2, m, x2, y2, w2, h2);
             } else
             if (helpVisible) {
                 int x = x0 + 20;
@@ -1037,8 +1037,8 @@ public class DatabaseScreen extends ScreenBase {
                         }
                     }
                     if (m != null && selectedAlien != null) {
-                        w1 = m.getWidth();
-                        h1 = m.getHeight();
+                        w1 = 320;
+                        h1 = 200;
 
                         x2 = x1 + w1 * (alienPhaseCount - alienPhaseIndex) / alienPhaseCount / 2;
 
@@ -1047,7 +1047,7 @@ public class DatabaseScreen extends ScreenBase {
                         w2 = w1 * alienPhaseIndex / alienPhaseCount;
                         h2 = h1 * alienPhaseIndex / alienPhaseCount;
 
-                        g2.drawImage(m, x2, y2, w2, h2, null);
+                        RenderTools.drawImageAspectFitted(g2, m, x2, y2, w2, h2);
 
                         if (selectedAliens >= 0) {
                             int x = x0 + 20;
@@ -1085,15 +1085,15 @@ public class DatabaseScreen extends ScreenBase {
 
             Shape sp = g2.getClip();
             g2.setClip(new Rectangle(x2, y2, w2, h2));
-            g2.drawImage(commons.database().background, x0, y0, null);
+            RenderTools.drawImageFitted(g2, commons.database().background, x0, y0, base.width, base.height);
 
             g2.setClip(sp);
         }
         if (textpanelVisible) {
             int x1 = x0 + 9;
             int y1 = y0 + 290;
-            int w1 = commons.database().textPanel.getWidth();
-            int h1 = commons.database().textPanel.getHeight();
+            int w1 = RenderTools.logicalWidth(commons.database().textPanel);
+            int h1 = RenderTools.logicalHeight(commons.database().textPanel);
 
             int x2 = x1 + w1 * (textPhaseCount - textPhaseIndex) / textPhaseCount / 2;
 
@@ -1108,7 +1108,7 @@ public class DatabaseScreen extends ScreenBase {
             g2.fillRect(x2, y2, w2, h2);
             g2.setComposite(cs);
             if (textPhaseIndex == textPhaseCount) {
-                g2.drawImage(commons.database().textPanel, x1, y1, null);
+                RenderTools.drawImageFitted(g2, commons.database().textPanel, x1, y1, w1, h1);
                 if (mapTitle != null) {
                     commons.text().paintTo(g2, x0 + 18, y0 + 299, 14, 0xFFFFFF00, mapTitle);
                 }
@@ -1131,8 +1131,8 @@ public class DatabaseScreen extends ScreenBase {
             }
 
             // restore percent of the background
-            w1 = commons.database().textPanel.getWidth();
-            h1 = commons.database().textPanel.getHeight();
+            w1 = RenderTools.logicalWidth(commons.database().textPanel);
+            h1 = RenderTools.logicalHeight(commons.database().textPanel);
 
             x2 = x1 + w1 * (textPhaseCount - textOutIndex) / textPhaseCount / 2;
 
@@ -1143,7 +1143,7 @@ public class DatabaseScreen extends ScreenBase {
 
             Shape sp = g2.getClip();
             g2.setClip(new Rectangle(x2, y2, w2, h2));
-            g2.drawImage(commons.database().background, x0, y0, null);
+            RenderTools.drawImageFitted(g2, commons.database().background, x0, y0, base.width, base.height);
             g2.setClip(sp);
         }
 

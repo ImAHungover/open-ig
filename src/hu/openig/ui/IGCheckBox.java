@@ -78,18 +78,20 @@ public class IGCheckBox extends JCheckBox {
         } else {
             g2.setColor(Color.GRAY);
         }
-        g2.drawRect(0, check.getHeight() - size, size - 1, size - 1);
-        g2.drawRect(1, check.getHeight() - size + 1, size - 3, size - 3);
+        int cw = hu.openig.render.RenderTools.logicalWidth(check);
+        int ch = hu.openig.render.RenderTools.logicalHeight(check);
+        g2.drawRect(0, ch - size, size - 1, size - 1);
+        g2.drawRect(1, ch - size + 1, size - 3, size - 3);
 
         if (isSelected()) {
             if (isEnabled() || !editable) {
-                g2.drawImage(check, 0, 0, null);
+                hu.openig.render.RenderTools.drawImageFitted(g2, check, 0, 0, cw, ch);
             } else {
-                g2.drawImage(checkGs, 0, 0, null);
+                hu.openig.render.RenderTools.drawImageFitted(g2, checkGs, 0, 0, cw, ch);
             }
         }
 
-        int dy = check.getHeight();
+        int dy = ch;
 
         g2.drawString(getText(), size + 6, dy);
 

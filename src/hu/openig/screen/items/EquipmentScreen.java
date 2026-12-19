@@ -266,7 +266,7 @@ public class EquipmentScreen extends ScreenBase implements EquipmentScreenAPI {
     @Override
     public void onInitialize() {
         base.setBounds(0, 0,
-                commons.equipment().base.getWidth(), commons.equipment().base.getHeight());
+                RenderTools.logicalWidth(commons.equipment().base), RenderTools.logicalHeight(commons.equipment().base));
 
         infoButton = new UIImageButton(commons.common().infoButton);
         bridgeButton = new UIImageButton(commons.common().bridgeButton);
@@ -1133,9 +1133,13 @@ public class EquipmentScreen extends ScreenBase implements EquipmentScreenAPI {
         base.height = height - 38;
         RenderTools.darkenAround(base, width, height, g2, 0.5f, true);
 
-        g2.drawImage(commons.equipment().panelTop, base.x, base.y, null);
-        RenderTools.fill(g2, base.x, base.y + commons.equipment().panelTop.getHeight(), base.width, base.y + base.height - commons.equipment().panelBottom.getHeight(), commons.equipment().panelMiddle);
-        g2.drawImage(commons.equipment().panelBottom, base.x, base.y + base.height - commons.equipment().panelBottom.getHeight(), null);
+        int pTopW = RenderTools.logicalWidth(commons.equipment().panelTop);
+        int pTopH = RenderTools.logicalHeight(commons.equipment().panelTop);
+        int pBotW = RenderTools.logicalWidth(commons.equipment().panelBottom);
+        int pBotH = RenderTools.logicalHeight(commons.equipment().panelBottom);
+        RenderTools.drawImageFitted(g2, commons.equipment().panelTop, base.x, base.y, pTopW, pTopH);
+        RenderTools.fill(g2, base.x, base.y + pTopH, base.width, base.y + base.height - pBotH, commons.equipment().panelMiddle);
+        RenderTools.drawImageFitted(g2, commons.equipment().panelBottom, base.x, base.y + base.height - pBotH, pBotW, pBotH);
 
         RenderTools.fill(g2, leftPanel, commons.equipment().leftStars);
         RenderTools.fill(g2, rightPanel, commons.equipment().rightStars);
@@ -1146,7 +1150,9 @@ public class EquipmentScreen extends ScreenBase implements EquipmentScreenAPI {
             Shape save0 = g2.getClip();
             g2.clipRect(leftPanel.x, leftPanel.y, leftPanel.width, leftPanel.height);
             BufferedImage planet = planet().type.equipment;
-            g2.drawImage(planet, leftPanel.x, leftPanel.y + (leftPanel.height - planet.getHeight()) / 2, null);
+            int plW = RenderTools.logicalWidth(planet);
+            int plH = RenderTools.logicalHeight(planet);
+            RenderTools.drawImageFitted(g2, planet, leftPanel.x, leftPanel.y + (leftPanel.height - plH) / 2, plW, plH);
             g2.setClip(save0);
         }
 

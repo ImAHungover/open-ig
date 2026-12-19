@@ -161,7 +161,7 @@ public class BattlefinishScreen extends ScreenBase {
         AffineTransform savea = scaleDraw(g2, base, margin());
 
         RenderTools.darkenAround(base, width, height, g2, 0.5f, true);
-        g2.drawImage(background, base.x, base.y, null);
+        RenderTools.drawImageFitted(g2, background, base.x, base.y, base.width, base.height);
 
         if (showText) {
             g2.setColor(new Color(0, 0, 0, 128));

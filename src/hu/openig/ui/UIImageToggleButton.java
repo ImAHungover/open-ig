@@ -45,8 +45,8 @@ public class UIImageToggleButton extends UIComponent {
             BufferedImage selectedImage) {
         this.normalImage = normalImage;
         this.selectedImage = selectedImage;
-        this.width = normalImage.getWidth();
-        this.height = normalImage.getHeight();
+        this.width = RenderTools.logicalWidth(normalImage);
+        this.height = RenderTools.logicalHeight(normalImage);
     }
     /**
      * Creates an image button by using the elements of the supplied array.
@@ -59,8 +59,8 @@ public class UIImageToggleButton extends UIComponent {
     public UIImageToggleButton(BufferedImage[] images) {
         this.normalImage = images[0];
         this.selectedImage = images[1];
-        this.width = normalImage.getWidth();
-        this.height = normalImage.getHeight();
+        this.width = RenderTools.logicalWidth(normalImage);
+        this.height = RenderTools.logicalHeight(normalImage);
     }
     /**
      * Call the click action if set.
@@ -73,13 +73,13 @@ public class UIImageToggleButton extends UIComponent {
     @Override
     public void draw(Graphics2D g2) {
         if (!enabled && disabledPattern != null) {
-            g2.drawImage(normalImage, 0, 0, null);
+            RenderTools.drawImageFitted(g2, normalImage, 0, 0, width, height);
             RenderTools.fill(g2, 0, 0, width, height, disabledPattern);
         } else
         if (selected) {
-            g2.drawImage(selectedImage, 0, 0, null);
+            RenderTools.drawImageFitted(g2, selectedImage, 0, 0, width, height);
         } else {
-            g2.drawImage(normalImage, 0, 0, null);
+            RenderTools.drawImageFitted(g2, normalImage, 0, 0, width, height);
         }
     }
     @Override

@@ -13,14 +13,17 @@ import hu.openig.core.SwappableRenderer;
 import hu.openig.model.ResourceLocator.ResourcePlace;
 import hu.openig.utils.Exceptions;
 
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.BufferedInputStream;
+import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.locks.LockSupport;
 import java.util.zip.GZIPInputStream;
+import javax.imageio.ImageIO;
 
 /**
  * The video renderer thread.
@@ -110,6 +113,12 @@ public class VideoRenderer extends Thread {
                     palette[j] = 0xFF000000 | (r << 16) | (g << 8) | b;
                 }
             } else
+            if (c == 'J') {
+                int jlen = Integer.reverseBytes(in.readInt());
+                byte[] jbuf = new byte[jlen];
+                in.readFully(jbuf);
+                return ImageIO.read(new ByteArrayInputStream(jbuf));
+            } else
             if (c == 'I') {
                 in.readFully(bytebuffer);
                 for (int i = 0; i < bytebuffer.length; i++) {
@@ -163,6 +172,39 @@ public class VideoRenderer extends Thread {
                                 int b = in.read() & 0xFF;
                                 palette[j] = 0xFF000000 | (r << 16) | (g << 8) | b;
                             }
+                        } else
+                        if (c == 'J') {
+                            int jlen = Integer.reverseBytes(in.readInt());
+                            byte[] jbuf = new byte[jlen];
+                            in.readFully(jbuf);
+                            BufferedImage decoded = ImageIO.read(new ByteArrayInputStream(jbuf));
+                            if (frameCount == 0) {
+                                try {
+                                    audioSync.await();
+                                } catch (InterruptedException ex) {
+
+                                } catch (BrokenBarrierException ex) {
+                                    if (!stopped) {
+                                        Exceptions.add(ex);
+                                    }
+                                }
+                                frames2 = (int)Math.ceil(audioLength * fps / 22050.0);
+                                starttime = System.nanoTime();
+                            }
+                            BufferedImage bb = surface.getBackbuffer();
+                            if (bb != null && decoded != null) {
+                                Graphics2D bg = bb.createGraphics();
+                                try {
+                                    bg.drawImage(decoded, 0, 0, w, h, null);
+                                } finally {
+                                    bg.dispose();
+                                }
+                            }
+                            surface.swap();
+                            onFrame(fps, frameCount);
+                            starttime += (1000000000.0 / fps);
+                            LockSupport.parkNanos((Math.max(0, starttime - System.nanoTime())));
+                            frameCount++;
                         } else
                         if (c == 'I') {
                             in.readFully(bytebuffer);

@@ -462,6 +462,8 @@ public class Configuration {
             return false;
         }
     }
+    /** True if an HD/4K override asset container was detected and loaded. */
+    public boolean hdAssetsLoaded;
     /**
      * Creates a new resource locator object based on the current configuration.
      * Scans the containers.
@@ -480,6 +482,47 @@ public class Configuration {
      */
     public List<String> getContainersAutomatically() {
         List<String> result = new ArrayList<>();
+        hdAssetsLoaded = false;
+        String hdProp = System.getProperty("openig.hd");
+        String[] hdCandidates = hdProp != null && !hdProp.isEmpty()
+                ? new String[] { hdProp }
+                : new String[] { "assets-hd/images", "../assets-hd/images" };
+        for (String cand : hdCandidates) {
+            File hdDir = new File(cand);
+            if (hdDir.exists() && hdDir.isDirectory()) {
+                try {
+                    result.add(hdDir.getCanonicalPath());
+                } catch (IOException ex) {
+                    result.add(hdDir.getAbsolutePath());
+                }
+                hdAssetsLoaded = true;
+                break;
+            }
+        }
+        String[] hdVideoCandidates = new String[] { "assets-hd/video", "../assets-hd/video" };
+        for (String cand : hdVideoCandidates) {
+            File hdVid = new File(cand);
+            if (hdVid.exists() && hdVid.isDirectory()) {
+                try {
+                    result.add(hdVid.getCanonicalPath());
+                } catch (IOException ex) {
+                    result.add(hdVid.getAbsolutePath());
+                }
+                break;
+            }
+        }
+        String[] hdAudioCandidates = new String[] { "assets-hd/audio", "../assets-hd/audio" };
+        for (String cand : hdAudioCandidates) {
+            File hdAud = new File(cand);
+            if (hdAud.exists() && hdAud.isDirectory()) {
+                try {
+                    result.add(hdAud.getCanonicalPath());
+                } catch (IOException ex) {
+                    result.add(hdAud.getAbsolutePath());
+                }
+                break;
+            }
+        }
         if (new File("audio").exists()) {
             result.add("audio");
         }

@@ -78,6 +78,8 @@ public class TileCached extends Tile {
             d.setAccelerationPriority(1.0f);
             newStrips[i] = new ImageStrip();
             newStrips[i].yOffset = s.yOffset;
+            newStrips[i].logicalWidth = s.logicalWidth;
+            newStrips[i].logicalHeight = s.logicalHeight;
             newStrips[i].image = d;
         }
         stripCache = newStrips;

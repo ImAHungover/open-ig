@@ -8,6 +8,8 @@
 
 package hu.openig.screen.items;
 
+import hu.openig.render.RenderTools;
+
 import hu.openig.core.Action0;
 import hu.openig.core.Pair;
 import hu.openig.core.SwappableRenderer;
@@ -159,12 +161,10 @@ public class ShipwalkScreen extends WalkableScreen implements SwappableRenderer 
             swapLock.lock();
             try {
                 if (frontBuffer != null && position != null && picture != null) {
-                    g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-                    g2.drawImage(frontBuffer, 0, 0, picture.getWidth(), picture.getHeight(), null);
+                    RenderTools.drawImageFitted(g2, frontBuffer, 0, 0, base.width, base.height);
                 } else
-
                 if (position != null && picture != null) {
-                    g2.drawImage(picture, 0, 0, null);
+                    RenderTools.drawWidescreenBackdrop(g2, picture, 0, 0, base.width, base.height);
                 }
             } finally {
                 swapLock.unlock();
@@ -172,7 +172,7 @@ public class ShipwalkScreen extends WalkableScreen implements SwappableRenderer 
 
         } else {
             if (position != null && picture != null) {
-                g2.drawImage(picture, 0, 0, null);
+                RenderTools.drawWidescreenBackdrop(g2, picture, 0, 0, base.width, base.height);
 
                 if (overTransitionArea()) {
                     String gotoLocation = get(getTransition().label);

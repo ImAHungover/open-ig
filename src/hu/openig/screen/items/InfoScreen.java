@@ -655,9 +655,9 @@ public class InfoScreen extends ScreenBase {
     public void onInitialize() {
         base.setBounds(0, 0,
 
-                commons.info().baseTop.getWidth(),
+                RenderTools.logicalWidth(commons.info().baseTop),
 
-                commons.info().baseLeft.getHeight());
+                RenderTools.logicalHeight(commons.info().baseLeft));
 
         planetsTab = changeMode(new UIImageTabButton2(commons.info().planets), Screens.INFORMATION_PLANETS);
         colonyTab = changeMode(new UIImageTabButton2(commons.info().colonyInfo), Screens.INFORMATION_COLONY);
@@ -1058,9 +1058,9 @@ public class InfoScreen extends ScreenBase {
     public void onResize() {
         base.setBounds(0, 0,
 
-                commons.info().baseTop.getWidth(),
+                RenderTools.logicalWidth(commons.info().baseTop),
 
-                commons.info().baseLeft.getHeight());
+                RenderTools.logicalHeight(commons.info().baseLeft));
         scaleResize(base, margin());
 
         planetsTab.location(base.x, base.y + base.height - planetsTab.height - fleetsTab.height);

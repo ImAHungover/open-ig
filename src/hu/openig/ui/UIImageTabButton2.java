@@ -55,8 +55,8 @@ public class UIImageTabButton2 extends UIComponent {
         this.normalImage = normalImage;
         this.selectedPressedImage = selectedPressedImage;
         this.selectedImage = selectedImage;
-        this.width = normalImage.getWidth();
-        this.height = normalImage.getHeight();
+        this.width = RenderTools.logicalWidth(normalImage);
+        this.height = RenderTools.logicalHeight(normalImage);
     }
     /**
      * Creates an image button by using the elements of the supplied array.
@@ -70,8 +70,8 @@ public class UIImageTabButton2 extends UIComponent {
         this.normalImage = images[0];
         this.selectedPressedImage = images[1];
         this.selectedImage = images.length > 2 ? images[2] : selectedPressedImage;
-        this.width = normalImage.getWidth();
-        this.height = normalImage.getHeight();
+        this.width = RenderTools.logicalWidth(normalImage);
+        this.height = RenderTools.logicalHeight(normalImage);
     }
     /**
      * Call the click action if set.
@@ -90,16 +90,16 @@ public class UIImageTabButton2 extends UIComponent {
     @Override
     public void draw(Graphics2D g2) {
         if (!enabled && disabledPattern != null) {
-            g2.drawImage(normalImage, 0, 0, null);
+            RenderTools.drawImageFitted(g2, normalImage, 0, 0, width, height);
             RenderTools.fill(g2, 0, 0, width, height, disabledPattern);
         } else
         if (down) {
-            g2.drawImage(selectedPressedImage, 0, 0, null);
+            RenderTools.drawImageFitted(g2, selectedPressedImage, 0, 0, width, height);
         } else
         if (selected) {
-            g2.drawImage(selectedImage, 0, 0, null);
+            RenderTools.drawImageFitted(g2, selectedImage, 0, 0, width, height);
         } else {
-            g2.drawImage(normalImage, 0, 0, null);
+            RenderTools.drawImageFitted(g2, normalImage, 0, 0, width, height);
         }
     }
     @Override

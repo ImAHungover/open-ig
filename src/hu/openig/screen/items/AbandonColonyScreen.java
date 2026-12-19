@@ -46,7 +46,7 @@ public class AbandonColonyScreen extends ScreenBase {
     UILabel killCostLabel;
     @Override
     public void onResize() {
-        base.width = commons.common().infoEmptyTop.getWidth();
+        base.width = hu.openig.render.RenderTools.logicalWidth(commons.common().infoEmptyTop);
         base.y = 10;
 
         RenderTools.centerScreen(base, width, height, true);

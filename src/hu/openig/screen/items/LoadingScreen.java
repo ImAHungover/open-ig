@@ -9,6 +9,7 @@
 package hu.openig.screen.items;
 
 import hu.openig.model.Screens;
+import hu.openig.render.RenderTools;
 import hu.openig.screen.ScreenBase;
 
 import java.awt.AlphaComposite;
@@ -79,8 +80,8 @@ public class LoadingScreen extends ScreenBase {
         g2.fillRect(0, 0, getInnerWidth(), getInnerHeight());
         g2.setComposite(cp);
 
-        cd.height = commons.research().rolling[0].getHeight() * 2;
-        cd.width = commons.research().rolling[0].getWidth() * 2;
+        cd.height = RenderTools.logicalHeight(commons.research().rolling[0]) * 2;
+        cd.width = RenderTools.logicalWidth(commons.research().rolling[0]) * 2;
         cd.y = (getInnerHeight() - cd.height) / 2;
         text.height = 20;
         text.width = commons.text().getTextWidth(text.height, get("loading") + "...");
@@ -90,7 +91,7 @@ public class LoadingScreen extends ScreenBase {
         cd.x = (getInnerWidth() - tw) / 2;
         text.x = cd.x + cd.width + 10;
 
-        g2.drawImage(commons.research().rolling[rollingPhase], cd.x, cd.y, cd.width, cd.height, null);
+        RenderTools.drawImageFitted(g2, commons.research().rolling[rollingPhase], cd.x, cd.y, cd.width, cd.height);
 
         StringBuilder sb = new StringBuilder(get("loading"));
         for (int i = 0; i < dots / 10; i++) {

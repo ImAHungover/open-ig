@@ -94,8 +94,8 @@ public class BarScreen extends WalkableScreen {
         this.state = state;
         if (state != null) {
             picture = rl.getImage(state.pictureName);
-            int h0 = picture.getHeight();
-            int w0 = picture.getWidth();
+            int h0 = base.height;
+            int w0 = base.width;
             int h = 0;
             choices.clear();
             int maxTw = 0;
@@ -225,9 +225,7 @@ public class BarScreen extends WalkableScreen {
         RenderTools.darkenAround(base, getInnerWidth(), getInnerHeight(), g2, 0.5f, true);
 
         if (talkMode && state != null && picture != null) {
-            int dx = (base.width - picture.getWidth()) / 2;
-            int dy = (base.height - picture.getHeight()) / 2;
-            g2.drawImage(picture, base.x + dx, base.y + dy, null);
+            RenderTools.drawImageAspectFitted(g2, picture, base.x, base.y, base.width, base.height);
             int idx = 0;
             for (Choice c : choices) {
                 TalkSpeech ts = state.speeches.get(idx);
@@ -237,7 +235,7 @@ public class BarScreen extends WalkableScreen {
             }
         } else {
             if (world().currentTalk != null) {
-                g2.drawImage(getTalk(), base.x, base.y, null);
+                RenderTools.drawImageFitted(g2, getTalk(), base.x, base.y, base.width, base.height);
 
                 String clicktext = format("bar.start_talking", get(world().currentTalk));
                 int tw = commons.text().getTextWidth(14, clicktext);
@@ -249,9 +247,9 @@ public class BarScreen extends WalkableScreen {
 
             } else {
                 if (world().level == 2) {
-                    g2.drawImage(images.bar2(), base.x, base.y, null);
+                    RenderTools.drawWidescreenBackdrop(g2, images.bar2(), base.x, base.y, base.width, base.height);
                 } else {
-                    g2.drawImage(images.bar3(), base.x, base.y, null);
+                    RenderTools.drawWidescreenBackdrop(g2, images.bar3(), base.x, base.y, base.width, base.height);
                 }
             }
         }

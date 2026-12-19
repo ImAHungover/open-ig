@@ -67,7 +67,7 @@ public class TraitScreen extends ScreenBase {
     UIGenericButton cancel;
     @Override
     public void onResize() {
-        base.width = commons.common().infoEmptyTop.getWidth();
+        base.width = hu.openig.render.RenderTools.logicalWidth(commons.common().infoEmptyTop);
         base.y = 10;
         base.height = height - 20;
 

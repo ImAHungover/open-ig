@@ -107,7 +107,9 @@ public class UICheckBox extends UIComponent {
         g2.drawRect(1, 1, size - 3, size - 3);
 
         if (selected) {
-            g2.drawImage(check, 0, size - check.getHeight(), null);
+            int cw = hu.openig.render.RenderTools.logicalWidth(check);
+            int ch = hu.openig.render.RenderTools.logicalHeight(check);
+            hu.openig.render.RenderTools.drawImageFitted(g2, check, 0, size - ch, cw, ch);
         }
 
         tr.paintTo(g2, size + 6, 0, size, enabled() ? color : disabledColor, text);

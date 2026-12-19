@@ -8,6 +8,7 @@
 package hu.openig.ui;
 
 import hu.openig.core.Action0;
+import hu.openig.render.RenderTools;
 import hu.openig.ui.UIMouse.Type;
 
 import java.awt.Color;
@@ -48,8 +49,8 @@ public class UIImage extends UIComponent {
      */
     public UIImage(BufferedImage image) {
         this.image = image;
-        this.width = image.getWidth();
-        this.height = image.getHeight();
+        this.width = RenderTools.logicalWidth(image);
+        this.height = RenderTools.logicalHeight(image);
     }
     /**
      * Create a scaled image component out of the supplied image.
@@ -76,22 +77,25 @@ public class UIImage extends UIComponent {
         }
         if (image != null) {
             if (stretch) {
-                g2.drawImage(image, 0, 0, width, height, null);
+                RenderTools.drawImageFitted(g2, image, 0, 0, width, height);
             } else
             if (center) {
-                int dx = (width - image.getWidth()) / 2;
-                int dy = (height - image.getHeight()) / 2;
-                g2.drawImage(image, dx, dy, null);
+                if (width > 0 && height > 0 && (image.getWidth() > width || image.getHeight() > height)) {
+                    RenderTools.drawImageAspectFitted(g2, image, 0, 0, width, height);
+                } else {
+                    int dx = (width - image.getWidth()) / 2;
+                    int dy = (height - image.getHeight()) / 2;
+                    g2.drawImage(image, dx, dy, null);
+                }
             } else
             if (scale) {
-                float fx = width * 1.0f / image.getWidth();
-                float fy = height * 1.0f / image.getHeight();
-                float f = Math.min(fx, fy);
-                int dx = (int)((width - image.getWidth() * f) / 2);
-                int dy = (int)((height - image.getHeight() * f) / 2);
-                g2.drawImage(image, dx, dy, (int)(image.getWidth() * f), (int)(image.getHeight() * f), null);
+                RenderTools.drawImageAspectFitted(g2, image, 0, 0, width, height);
             } else {
-                g2.drawImage(image, 0, 0, null);
+                if (width > 0 && height > 0 && (image.getWidth() > width || image.getHeight() > height)) {
+                    RenderTools.drawImageFitted(g2, image, 0, 0, width, height);
+                } else {
+                    g2.drawImage(image, 0, 0, null);
+                }
             }
         }
         if (crop) {
@@ -153,8 +157,8 @@ public class UIImage extends UIComponent {
      */
     public void sizeToContent() {
         if (image != null) {
-            width = image.getWidth();
-            height = image.getHeight();
+            width = RenderTools.logicalWidth(image);
+            height = RenderTools.logicalHeight(image);
         } else {
             width = 0;
             height = 0;

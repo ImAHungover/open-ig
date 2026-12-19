@@ -8,6 +8,7 @@
 
 package hu.openig.screen;
 
+import hu.openig.render.RenderTools;
 import java.awt.Point;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
@@ -397,9 +398,14 @@ public class CommonResources implements GameEnvironment {
             CursorResource res = f.getAnnotation(CursorResource.class);
             if (res != null) {
                 try {
+                    BufferedImage cimg = (BufferedImage)f.get(common);
+                    int clw = RenderTools.logicalWidth(cimg);
+                    int clh = RenderTools.logicalHeight(cimg);
+                    int hx = Math.min(cimg.getWidth() - 1, Math.round(res.x() * (float)cimg.getWidth() / Math.max(1, clw)));
+                    int hy = Math.min(cimg.getHeight() - 1, Math.round(res.y() * (float)cimg.getHeight() / Math.max(1, clh)));
                     cursorCache.put(res.key(),
                         Toolkit.getDefaultToolkit().createCustomCursor(
-                            (BufferedImage)f.get(common), new Point(res.x(), res.y()), res.key().name())
+                            cimg, new Point(hx, hy), res.key().name())
                     );
                 } catch (IllegalAccessException e) {
                     Exceptions.add(e);

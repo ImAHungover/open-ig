@@ -178,8 +178,8 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
          */
         AnimatedRadioButton(BufferedImage[] phases) {
             this.phases = phases;
-            width = phases[0].getWidth();
-            height = phases[0].getHeight();
+            width = RenderTools.logicalWidth(phases[0]);
+            height = RenderTools.logicalHeight(phases[0]);
         }
         /**
          * Render the button.
@@ -187,15 +187,10 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
          */
         @Override
         public void draw(Graphics2D g2) {
-            if (selected) {
-                g2.drawImage(phases[1 + animationIndex],
-
-                        (24 - phases[1 + animationIndex].getWidth()) / 2,
-                        (34 - phases[1 + animationIndex].getHeight()) / 2, null);
-            } else {
-                g2.drawImage(phases[0], (24 - phases[0].getWidth()) / 2,
-                        (34 - phases[0].getHeight()) / 2, null);
-            }
+            BufferedImage img = selected ? phases[1 + animationIndex] : phases[0];
+            int lw = RenderTools.logicalWidth(img);
+            int lh = RenderTools.logicalHeight(img);
+            RenderTools.drawImageFitted(g2, img, (24 - lw) / 2, (34 - lh) / 2, lw, lh);
         }
         @Override
         public boolean mouse(UIMouse e) {
@@ -533,7 +528,7 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
         case DOWN:
             if (e.x < commons.spacewar().commands.getWidth()
 
-                    && e.y < commons.spacewar().commands.getHeight() + 20 + commons.spacewar().frameTopLeft.getHeight()) {
+                    && e.y < RenderTools.logicalHeight(commons.spacewar().commands) + 20 + RenderTools.logicalHeight(commons.spacewar().frameTopLeft)) {
                 for (ThreePhaseButton btn : mainCommands) {
                     if (btn.test(e.x, e.y)) {
                         btn.selected = true;
@@ -1036,8 +1031,8 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
     @Override
     public void onResize() {
         minimap.setBounds(62, 168 + 20, 110, 73);
-        mainmap.setBounds(175, 23, getInnerWidth() - 3 - commons.spacewar().commands.getWidth(),
-                getInnerHeight() - 38 - 3 - commons.spacewar().panelStatLeft.getHeight());
+        mainmap.setBounds(175, 23, getInnerWidth() - 3 - RenderTools.logicalWidth(commons.spacewar().commands),
+                getInnerHeight() - 38 - 3 - RenderTools.logicalHeight(commons.spacewar().panelStatLeft));
         leftPanel.location(0, getInnerHeight() - leftPanel.height - 18);
         rightPanel.location(getInnerWidth() - rightPanel.width, getInnerHeight() - rightPanel.height - 18);
 
@@ -1053,19 +1048,27 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
      * Rebuild cached chrome {@link TexturePaint}s for the current inner size.
      */
     void rebuildChromeTexturePaints() {
+        int ftlW = RenderTools.logicalWidth(commons.spacewar().frameTopLeft);
+        int ftlH = RenderTools.logicalHeight(commons.spacewar().frameTopLeft);
+        int ftrH = RenderTools.logicalHeight(commons.spacewar().frameTopRight);
+        int frW = RenderTools.logicalWidth(commons.spacewar().frameRight);
+        int frH = RenderTools.logicalHeight(commons.spacewar().frameRight);
+        int cmdH = RenderTools.logicalHeight(commons.spacewar().commands);
+        int pslW = RenderTools.logicalWidth(commons.spacewar().panelStatLeft);
+        int pslH = RenderTools.logicalHeight(commons.spacewar().panelStatLeft);
         frameTopFillPaint = new TexturePaint(commons.spacewar().frameTopFill,
-                new Rectangle(commons.spacewar().frameTopLeft.getWidth(), 20, 1, commons.spacewar().frameTopFill.getHeight()));
+                new Rectangle(ftlW, 20, 1, RenderTools.logicalHeight(commons.spacewar().frameTopFill)));
         panelStatFillPaint = new TexturePaint(commons.spacewar().panelStatFill,
-                new Rectangle(commons.spacewar().panelStatLeft.getWidth(),
-                        getInnerHeight() - commons.spacewar().panelStatLeft.getHeight() - 18,
-                        1, commons.spacewar().panelStatFill.getHeight()));
+                new Rectangle(pslW,
+                        getInnerHeight() - pslH - 18,
+                        1, RenderTools.logicalHeight(commons.spacewar().panelStatFill)));
         frameRightFillPaint = new TexturePaint(commons.spacewar().frameRightFill,
-                new Rectangle(getInnerWidth() - commons.spacewar().frameRight.getWidth(),
-                        20 + commons.spacewar().frameTopRight.getHeight() + commons.spacewar().frameRight.getHeight(),
-                        commons.spacewar().frameRightFill.getWidth(), commons.spacewar().frameRightFill.getHeight()));
+                new Rectangle(getInnerWidth() - frW,
+                        20 + ftrH + frH,
+                        RenderTools.logicalWidth(commons.spacewar().frameRightFill), RenderTools.logicalHeight(commons.spacewar().frameRightFill)));
         frameLeftFillPaint = new TexturePaint(commons.spacewar().frameLeftFill,
-                new Rectangle(0, 20 + commons.spacewar().frameTopLeft.getHeight() + commons.spacewar().commands.getHeight(),
-                        commons.spacewar().frameLeftFill.getWidth(), commons.spacewar().frameLeftFill.getHeight()));
+                new Rectangle(0, 20 + ftlH + cmdH,
+                        RenderTools.logicalWidth(commons.spacewar().frameLeftFill), RenderTools.logicalHeight(commons.spacewar().frameLeftFill)));
     }
 
     @Override
@@ -1075,32 +1078,40 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
         }
         g2.setColor(Color.BLACK);
         g2.fillRect(0, 0, getInnerWidth(), getInnerHeight());
-        g2.drawImage(commons.spacewar().frameTopLeft, 0, 20, null);
+        int ftlW = RenderTools.logicalWidth(commons.spacewar().frameTopLeft);
+        int ftlH = RenderTools.logicalHeight(commons.spacewar().frameTopLeft);
+        int ftrW = RenderTools.logicalWidth(commons.spacewar().frameTopRight);
+        int ftrH = RenderTools.logicalHeight(commons.spacewar().frameTopRight);
+        int cmdW = RenderTools.logicalWidth(commons.spacewar().commands);
+        int cmdH = RenderTools.logicalHeight(commons.spacewar().commands);
+        int frW = RenderTools.logicalWidth(commons.spacewar().frameRight);
+        int frH = RenderTools.logicalHeight(commons.spacewar().frameRight);
+        int pslW = RenderTools.logicalWidth(commons.spacewar().panelStatLeft);
+        int pslH = RenderTools.logicalHeight(commons.spacewar().panelStatLeft);
+        int psrW = RenderTools.logicalWidth(commons.spacewar().panelStatRight);
+        int psrH = RenderTools.logicalHeight(commons.spacewar().panelStatRight);
 
-        g2.drawImage(commons.spacewar().frameTopRight, getInnerWidth() - commons.spacewar().frameTopRight.getWidth(), 20, null);
-
-        g2.drawImage(commons.spacewar().commands, 0, 20 + commons.spacewar().frameTopLeft.getHeight(), null);
-        g2.drawImage(commons.spacewar().frameRight, getInnerWidth() - commons.spacewar().frameRight.getWidth(), 20 + commons.spacewar().frameTopRight.getHeight(), null);
-
-        g2.drawImage(commons.spacewar().panelStatLeft, 0, getInnerHeight() - commons.spacewar().panelStatLeft.getHeight() - 18, null);
-
-        g2.drawImage(commons.spacewar().panelStatRight, getInnerWidth() - commons.spacewar().panelStatRight.getWidth(), getInnerHeight() - commons.spacewar().panelStatRight.getHeight() - 18, null);
+        RenderTools.drawImageFitted(g2, commons.spacewar().frameTopLeft, 0, 20, ftlW, ftlH);
+        RenderTools.drawImageFitted(g2, commons.spacewar().frameTopRight, getInnerWidth() - ftrW, 20, ftrW, ftrH);
+        RenderTools.drawImageFitted(g2, commons.spacewar().commands, 0, 20 + ftlH, cmdW, cmdH);
+        RenderTools.drawImageFitted(g2, commons.spacewar().frameRight, getInnerWidth() - frW, 20 + ftrH, frW, frH);
+        RenderTools.drawImageFitted(g2, commons.spacewar().panelStatLeft, 0, getInnerHeight() - pslH - 18, pslW, pslH);
+        RenderTools.drawImageFitted(g2, commons.spacewar().panelStatRight, getInnerWidth() - psrW, getInnerHeight() - psrH - 18, psrW, psrH);
 
         Paint p = g2.getPaint();
 
         g2.setPaint(frameTopFillPaint);
-        g2.fillRect(commons.spacewar().frameTopLeft.getWidth(), 20, getInnerWidth() - commons.spacewar().frameTopLeft.getWidth() - commons.spacewar().frameTopRight.getWidth(), commons.spacewar().frameTopFill.getHeight());
+        g2.fillRect(ftlW, 20, getInnerWidth() - ftlW - ftrW, RenderTools.logicalHeight(commons.spacewar().frameTopFill));
 
         g2.setPaint(panelStatFillPaint);
-        g2.fillRect(commons.spacewar().panelStatLeft.getWidth(), getInnerHeight() - commons.spacewar().panelStatLeft.getHeight() - 18, getInnerWidth() - commons.spacewar().frameTopRight.getWidth() - commons.spacewar().frameTopLeft.getWidth(), commons.spacewar().panelStatFill.getHeight());
+        g2.fillRect(pslW, getInnerHeight() - pslH - 18, getInnerWidth() - ftrW - ftlW, RenderTools.logicalHeight(commons.spacewar().panelStatFill));
 
         g2.setPaint(frameRightFillPaint);
-        g2.fillRect(getInnerWidth() - commons.spacewar().frameRight.getWidth(), 20 + commons.spacewar().frameTopRight.getHeight() + commons.spacewar().frameRight.getHeight(), commons.spacewar().frameRightFill.getWidth(), getInnerHeight() - 38 - commons.spacewar().frameTopRight.getHeight() - commons.spacewar().frameRight.getHeight() - commons.spacewar().panelStatRight.getHeight());
+        g2.fillRect(getInnerWidth() - frW, 20 + ftrH + frH, RenderTools.logicalWidth(commons.spacewar().frameRightFill), getInnerHeight() - 38 - ftrH - frH - psrH);
 
         g2.setPaint(frameLeftFillPaint);
-        g2.fillRect(0, 20 + commons.spacewar().frameTopLeft.getHeight() + commons.spacewar().commands.getHeight(), commons.spacewar().frameLeftFill.getWidth(),
-
-                getInnerHeight() - 36 - commons.spacewar().frameTopLeft.getHeight() - commons.spacewar().commands.getHeight() - commons.spacewar().panelStatLeft.getHeight());
+        g2.fillRect(0, 20 + ftlH + cmdH, RenderTools.logicalWidth(commons.spacewar().frameLeftFill),
+                getInnerHeight() - 36 - ftlH - cmdH - pslH);
 
         g2.setPaint(p);
 
@@ -2293,7 +2304,9 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
      * @param g2 the graphics context
      */
     void drawCenter(BufferedImage img, double x, double y, Graphics2D g2) {
-        g2.drawImage(img, (int)(x - img.getWidth() / 2d), (int)(y - img.getHeight() / 2d), null);
+        int lw = RenderTools.logicalWidth(img);
+        int lh = RenderTools.logicalHeight(img);
+        RenderTools.drawImageFitted(g2, img, (int)(x - lw / 2d), (int)(y - lh / 2d), lw, lh);
     }
     /**
      * Computes the maximum width of the structures.
@@ -2303,7 +2316,7 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
     int maxWidth(Iterable<? extends SpacewarStructure> structures) {
         int w = 0;
         for (SpacewarStructure s : structures) {
-            w = Math.max(s.get().getWidth(), w);
+            w = Math.max(RenderTools.logicalWidth(s.get()), w);
         }
         return w;
     }
@@ -2426,7 +2439,8 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
         public void draw(Graphics2D g2) {
             setLocations();
             if (image != null) {
-                g2.drawImage(image, 0, 0, null);
+                RenderTools.drawImageFitted(g2, image, 0, 0,
+                        RenderTools.logicalWidth(image), RenderTools.logicalHeight(image));
                 if (item != null) {
                     g2.translate(-6, 15);
                     if (selectedSlot != null) {
@@ -2436,7 +2450,9 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
                     g2.translate(6, -15);
                 }
             } else {
-                g2.drawImage(commons.spacewar().panelStar, 0, 0, null);
+                RenderTools.drawImageFitted(g2, commons.spacewar().panelStar, 0, 0,
+                        RenderTools.logicalWidth(commons.spacewar().panelStar),
+                        RenderTools.logicalHeight(commons.spacewar().panelStar));
             }
             super.draw(g2);
         }
@@ -3292,15 +3308,13 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
                     x = 5;
                 }
             }
-            if (okDown) {
-                g2.drawImage(commons.spacewar().layoutOkPressed, 5, 175, null);
-            } else
-            if (okHover) {
-                g2.drawImage(commons.spacewar().layoutOkHover, 5, 175, null);
-            } else {
-                g2.drawImage(commons.spacewar().layoutOk, 5, 175, null);
-            }
-            g2.drawImage(commons.spacewar().layoutToggle, 103, 175, null);
+            BufferedImage okImg = okDown ? commons.spacewar().layoutOkPressed
+                    : (okHover ? commons.spacewar().layoutOkHover : commons.spacewar().layoutOk);
+            RenderTools.drawImageFitted(g2, okImg, 5, 175,
+                    RenderTools.logicalWidth(okImg), RenderTools.logicalHeight(okImg));
+            RenderTools.drawImageFitted(g2, commons.spacewar().layoutToggle, 103, 175,
+                    RenderTools.logicalWidth(commons.spacewar().layoutToggle),
+                    RenderTools.logicalHeight(commons.spacewar().layoutToggle));
         }
         @Override
         public boolean mouse(UIMouse e) {
@@ -5723,7 +5737,9 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
 
         @Override
         public void draw(Graphics2D g2) {
-            g2.drawImage(commons.spacewar().panelIg, panelX(), PANEL_Y, null);
+            RenderTools.drawImageFitted(g2, commons.spacewar().panelIg, panelX(), PANEL_Y,
+                    RenderTools.logicalWidth(commons.spacewar().panelIg),
+                    RenderTools.logicalHeight(commons.spacewar().panelIg));
             super.draw(g2);
         }
 

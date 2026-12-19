@@ -73,7 +73,7 @@ public class TechnologySlot extends UIComponent {
             return;
         }
         Rectangle target = new Rectangle(0, 0, width, height);
-        g2.drawImage(type.image, target.x, target.y, null);
+        RenderTools.drawImageFitted(g2, type.image, target.x, target.y, target.width, target.height);
         if (commons.world().player.isAvailable(type)) {
             if (type.category.main != ResearchMainCategory.BUILDINGS) {
                 commons.text().paintTo(g2, target.x + 5, target.y + 56, 10,
@@ -102,7 +102,9 @@ public class TechnologySlot extends UIComponent {
 
             if (rp != null) {
                 BufferedImage[] rolling = commons.research().rolling;
-                g2.drawImage(rolling[animationStep % rolling.length], target.x + 5, target.y + 49, null);
+                BufferedImage rFrame = rolling[animationStep % rolling.length];
+                RenderTools.drawImageFitted(g2, rFrame, target.x + 5, target.y + 49,
+                        RenderTools.logicalWidth(rFrame), RenderTools.logicalHeight(rFrame));
 
                 commons.text().paintTo(g2, target.x + 28, target.y + 54, 10,
 
@@ -111,10 +113,14 @@ public class TechnologySlot extends UIComponent {
             }
             LabLevel lvl = commons.world().player.hasEnoughLabs(type, statistics.invoke());
             if (lvl == LabLevel.NOT_ENOUGH_TOTAL) {
-                g2.drawImage(commons.research().researchMissingPrerequisite, target.x + 5 + 16, target.y + 49 + 5, null);
+                BufferedImage rmp = commons.research().researchMissingPrerequisite;
+                RenderTools.drawImageFitted(g2, rmp, target.x + 5 + 16, target.y + 49 + 5,
+                        RenderTools.logicalWidth(rmp), RenderTools.logicalHeight(rmp));
             } else
             if (lvl == LabLevel.NOT_ENOUGH_ACTIVE) {
-                g2.drawImage(commons.research().researchMissingLab, target.x + 5 + 16, target.y + 49 + 5, null);
+                BufferedImage rml = commons.research().researchMissingLab;
+                RenderTools.drawImageFitted(g2, rml, target.x + 5 + 16, target.y + 49 + 5,
+                        RenderTools.logicalWidth(rml), RenderTools.logicalHeight(rml));
             }
             if (displayResearchCost) {
                 commons.text().paintTo(g2, target.x + 5, target.y + 5, 10,

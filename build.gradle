@@ -4,34 +4,35 @@ plugins {
 }
 
 group = 'hu.openig'
-version = '0.95'   // adjust as needed
+version = '0.95'
 
 java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(11)   // or 17/21 if you prefer
-    }
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
 }
 
-// Keep the existing source root — do not require src/main/java
+tasks.withType(JavaCompile).configureEach {
+    options.release = 11
+}
+
+// Keep the existing source root - do not require src/main/java
 sourceSets {
     main {
         java {
             srcDirs = ['src']
         }
-        // No resources under src; game data lives in data/, audio/, images/, etc.
         resources {
-            srcDirs = []
+            srcDirs = ['src']
+            exclude '**/*.java'
         }
     }
 }
 
 application {
     mainClass = 'hu.openig.Startup'
-    // Optional: default JVM args matching the developer guide
-    applicationDefaultJvmArgs = ['-Xmx1G']
+    applicationDefaultJvmArgs = ['-Xmx4G', '-Dsun.java2d.metal=true']
 }
 
-// Optional but useful: produce a runnable JAR with a proper manifest
 jar {
     manifest {
         attributes(
@@ -40,8 +41,6 @@ jar {
     }
 }
 
-// Optional: make `./gradlew run` use the project root as working directory
-// so relative paths to data/, audio/, images/, etc. still work
 tasks.named('run') {
     workingDir = rootProject.projectDir
 }

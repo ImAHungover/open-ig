@@ -344,7 +344,7 @@ public class GameWindow extends JFrame implements GameControls {
                     // tile filtering while scaled. Expect FPS closer to pre-#1264 on maps.
                     int iw = getInnerWidth();
                     int ih = getInnerHeight();
-                    boolean shouldSupersample = commons.text().isUseStandardFonts();
+                    boolean shouldSupersample = commons.text().isUseStandardFonts() || config.hdAssetsLoaded;
                     if (shouldSupersample) {
                         int pw = Math.max(1, (int)Math.ceil(iw * uis / 100d));
                         int ph = Math.max(1, (int)Math.ceil(ih * uis / 100d));

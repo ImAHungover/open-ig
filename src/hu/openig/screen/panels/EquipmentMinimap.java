@@ -86,7 +86,10 @@ public class EquipmentMinimap extends UIComponent {
             int cx = (int)(f.x * zoom);
             int cy = (int)(f.y * zoom);
 
-            g2.drawImage(f.owner.fleetIcon, cx - f.owner.fleetIcon.getWidth() / 2, cy - f.owner.fleetIcon.getHeight() / 2, null);
+            java.awt.image.BufferedImage fi = f.owner.fleetIcon;
+            int fw = hu.openig.render.RenderTools.logicalWidth(fi);
+            int fh = hu.openig.render.RenderTools.logicalHeight(fi);
+            hu.openig.render.RenderTools.drawImageFitted(g2, fi, cx - fw / 2, cy - fh / 2, fw, fh);
 
             String fleetName = f.name();
             if (commons.world().player.knowledge(f, FleetKnowledge.VISIBLE) == 0) {
@@ -94,7 +97,7 @@ public class EquipmentMinimap extends UIComponent {
             }
 
             int nw = commons.text().getTextWidth(7, fleetName);
-            commons.text().paintTo(g2, cx - nw / 2, cy + f.owner.fleetIcon.getHeight() / 2 + 3, 7,
+            commons.text().paintTo(g2, cx - nw / 2, cy + fh / 2 + 3, 7,
 
                     f.owner.color, fleetName);
             if (f == commons.world().player.currentFleet) {

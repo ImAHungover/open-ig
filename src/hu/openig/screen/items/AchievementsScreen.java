@@ -201,9 +201,9 @@ public class AchievementsScreen extends ScreenBase {
     public void onInitialize() {
 
         base.setSize(
-                commons.common().infoEmptyTop.getWidth(),
+                RenderTools.logicalWidth(commons.common().infoEmptyTop),
 
-                commons.common().infoEmptyLeft.getHeight());
+                RenderTools.logicalHeight(commons.common().infoEmptyLeft));
         achievementList.clear();
         statistics.clear();
 

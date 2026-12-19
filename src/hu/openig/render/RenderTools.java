@@ -14,18 +14,23 @@ import java.awt.AlphaComposite;
 import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
+import java.awt.GraphicsConfiguration;
 import java.awt.Paint;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Stroke;
 import java.awt.TexturePaint;
+import java.awt.Transparency;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.WeakHashMap;
 
 /**
  * Utility class for common rendering tasks and algorithms.
@@ -342,7 +347,7 @@ public final class RenderTools {
      */
     public static void fill(Graphics2D g2, int x, int y, int width, int height, BufferedImage image) {
         Paint save = g2.getPaint();
-        TexturePaint tp = new TexturePaint(image, new Rectangle(x, y, image.getWidth(), image.getHeight()));
+        TexturePaint tp = new TexturePaint(image, new Rectangle(x, y, logicalWidth(image), logicalHeight(image)));
         g2.setPaint(tp);
         g2.fillRect(x, y, width, height);
         g2.setPaint(save);
@@ -354,9 +359,11 @@ public final class RenderTools {
      * @param image the image to render
      */
     public static void drawCentered(Graphics2D g2, Rectangle rect, BufferedImage image) {
-        int dw = (rect.width - image.getWidth()) / 2;
-        int dh = (rect.height - image.getHeight()) / 2;
-        g2.drawImage(image, rect.x + dw, rect.y + dh, null);
+        int lw = logicalWidth(image);
+        int lh = logicalHeight(image);
+        int dw = (rect.width - lw) / 2;
+        int dh = (rect.height - lh) / 2;
+        drawImageFitted(g2, image, rect.x + dw, rect.y + dh, lw, lh);
     }
     /**
      * Enable and disable the bilinear interpolation mode for the graphics.
@@ -538,5 +545,180 @@ public final class RenderTools {
 
                 (int)(windowHeight - contentHeight * scaley) / 2
                 ), scalex);
+    }
+    /** Registry mapping HD override BufferedImages to their original 1x logical [width, height]. */
+    private static final Map<BufferedImage, int[]> LOGICAL_SIZES =
+            Collections.synchronizedMap(new WeakHashMap<>());
+    /**
+     * Register the original 1x logical dimensions for an HD/4K override image.
+     * @param img the HD image
+     * @param logicalW the 1x logical width
+     * @param logicalH the 1x logical height
+     */
+    public static void registerLogicalSize(BufferedImage img, int logicalW, int logicalH) {
+        if (img != null && logicalW > 0 && logicalH > 0) {
+            LOGICAL_SIZES.put(img, new int[] { logicalW, logicalH });
+        }
+    }
+    /**
+     * @param img the image
+     * @return the logical 1x width of the image (falls back to pixel width)
+     */
+    public static int logicalWidth(BufferedImage img) {
+        if (img == null) {
+            return 0;
+        }
+        int[] dims = LOGICAL_SIZES.get(img);
+        return dims != null ? dims[0] : img.getWidth();
+    }
+    /**
+     * @param img the image
+     * @return the logical 1x height of the image (falls back to pixel height)
+     */
+    public static int logicalHeight(BufferedImage img) {
+        if (img == null) {
+            return 0;
+        }
+        int[] dims = LOGICAL_SIZES.get(img);
+        return dims != null ? dims[1] : img.getHeight();
+    }
+    /** Cached GPU-compatible pre-scaled copy of a large HD/4K backdrop. */
+    private static final class ScaledBackdropEntry {
+        final int width;
+        final int height;
+        final BufferedImage image;
+        ScaledBackdropEntry(int width, int height, BufferedImage image) {
+            this.width = width;
+            this.height = height;
+            this.image = image;
+        }
+    }
+    /** Weak cache mapping large HD/4K source images to their viewport-scaled GPU-compatible copy. */
+    private static final Map<BufferedImage, ScaledBackdropEntry> SCALED_BACKDROPS =
+            Collections.synchronizedMap(new WeakHashMap<>());
+    /**
+     * Return a cached GPU-compatible pre-scaled copy of a large HD/4K image at the target physical dimensions.
+     * @param g2 the active graphics context
+     * @param img the source HD/4K image
+     * @param physW physical target width in pixels
+     * @param physH physical target height in pixels
+     * @return the cached pre-scaled image
+     */
+    private static BufferedImage getScaledBackdrop(Graphics2D g2, BufferedImage img, int physW, int physH) {
+        ScaledBackdropEntry entry = SCALED_BACKDROPS.get(img);
+        if (entry != null && entry.width == physW && entry.height == physH) {
+            return entry.image;
+        }
+        GraphicsConfiguration gc = g2.getDeviceConfiguration();
+        int transparency = img.getColorModel().hasAlpha() ? Transparency.TRANSLUCENT : Transparency.OPAQUE;
+        BufferedImage scaled = gc != null
+                ? gc.createCompatibleImage(physW, physH, transparency)
+                : new BufferedImage(physW, physH,
+                        img.getColorModel().hasAlpha() ? BufferedImage.TYPE_INT_ARGB : BufferedImage.TYPE_INT_RGB);
+        Graphics2D sg = scaled.createGraphics();
+        try {
+            sg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            sg.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            sg.drawImage(img, 0, 0, physW, physH, null);
+        } finally {
+            sg.dispose();
+        }
+        SCALED_BACKDROPS.put(img, new ScaledBackdropEntry(physW, physH, scaled));
+        return scaled;
+    }
+    /**
+     * Draw an image fitted into the logical target rectangle, using a GPU-compatible
+     * viewport cache for large HD/4K backdrops and high-quality bicubic interpolation
+     * when the source image resolution differs from the target size.
+     * @param g2 the graphics context
+     * @param img the image to draw
+     * @param x logical x coordinate
+     * @param y logical y coordinate
+     * @param targetW logical target width
+     * @param targetH logical target height
+     */
+    public static void drawImageFitted(Graphics2D g2, BufferedImage img, int x, int y, int targetW, int targetH) {
+        if (img == null || targetW <= 0 || targetH <= 0) {
+            return;
+        }
+        if (img.getWidth() == targetW && img.getHeight() == targetH) {
+            g2.drawImage(img, x, y, null);
+            return;
+        }
+        // Cache large HD/4K backdrops at physical viewport resolution to avoid per-frame CPU resampling
+        if ((img.getWidth() >= 1200 || img.getHeight() >= 900)) {
+            AffineTransform tx = g2.getTransform();
+            if (tx.getShearX() == 0.0 && tx.getShearY() == 0.0) {
+                int physW = Math.max(1, (int)Math.round(targetW * Math.abs(tx.getScaleX())));
+                int physH = Math.max(1, (int)Math.round(targetH * Math.abs(tx.getScaleY())));
+                if (physW <= 4096 && physH <= 4096
+                        && (physW != img.getWidth() || physH != img.getHeight())) {
+                    BufferedImage cached = getScaledBackdrop(g2, img, physW, physH);
+                    g2.drawImage(cached, x, y, targetW, targetH, null);
+                    return;
+                }
+            }
+        }
+        Object prevInterp = g2.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
+        Object prevRender = g2.getRenderingHint(RenderingHints.KEY_RENDERING);
+        try {
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            g2.drawImage(img, x, y, targetW, targetH, null);
+        } finally {
+            if (prevInterp != null) {
+                g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, prevInterp);
+            }
+            if (prevRender != null) {
+                g2.setRenderingHint(RenderingHints.KEY_RENDERING, prevRender);
+            }
+        }
+    }
+    /**
+     * Draw a widescreen (16:9) outpainted backdrop edge-to-edge aligned with a centered 4:3 safe-zone rect,
+     * falling back to standard fitted drawing inside {@code base} for 4:3 assets.
+     * @param g2 the graphics context (already transformed or in logical coords)
+     * @param img the backdrop image
+     * @param base the centered 4:3 safe-zone rectangle
+     */
+    public static void drawWidescreenBackdrop(Graphics2D g2, BufferedImage img, int x, int y, int w, int h) {
+        if (img == null || w <= 0 || h <= 0) {
+            return;
+        }
+        double imgAspect = img.getWidth() * 1.0 / Math.max(1, img.getHeight());
+        double baseAspect = w * 1.0 / h;
+        if (imgAspect > baseAspect * 1.12) {
+            // 16:9 outpainted backdrop: match height to h and extend symmetrically left & right
+            int drawW = (int)Math.round(h * imgAspect);
+            int drawX = x - (drawW - w) / 2;
+            drawImageFitted(g2, img, drawX, y, drawW, h);
+        } else {
+            drawImageFitted(g2, img, x, y, w, h);
+        }
+    }
+    /**
+     * Draw an image aspect-fitted and centered inside the logical target box.
+     * @param g2 the graphics context
+     * @param img the image to draw
+     * @param x logical box x
+     * @param y logical box y
+     * @param boxW logical box width
+     * @param boxH logical box height
+     */
+    public static void drawImageAspectFitted(Graphics2D g2, BufferedImage img, int x, int y, int boxW, int boxH) {
+        if (img == null || boxW <= 0 || boxH <= 0) {
+            return;
+        }
+        int iw = img.getWidth();
+        int ih = img.getHeight();
+        if (iw <= 0 || ih <= 0) {
+            return;
+        }
+        double scale = Math.min(boxW * 1.0 / iw, boxH * 1.0 / ih);
+        int dw = Math.max(1, (int)Math.round(iw * scale));
+        int dh = Math.max(1, (int)Math.round(ih * scale));
+        int dx = x + (boxW - dw) / 2;
+        int dy = y + (boxH - dh) / 2;
+        drawImageFitted(g2, img, dx, dy, dw, dh);
     }
 }

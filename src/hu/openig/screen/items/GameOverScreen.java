@@ -10,6 +10,7 @@ package hu.openig.screen.items;
 
 import hu.openig.core.Action0;
 import hu.openig.model.Screens;
+import hu.openig.render.RenderTools;
 import hu.openig.render.TextRenderer;
 import hu.openig.screen.ScreenBase;
 import hu.openig.screen.api.SettingsPage;
@@ -187,12 +188,12 @@ public class GameOverScreen extends ScreenBase {
                 g2.setComposite(AlphaComposite.SrcOver.derive(imageAlpha));
             }
 
-            int bw = gameover.getWidth();
-            int bh = gameover.getHeight();
+            int bw = 640;
+            int bh = 480;
             int dx = (width - bw) / 2;
             int dy = (height - bh) / 2;
 
-            g2.drawImage(gameover, dx, dy, null);
+            RenderTools.drawImageFitted(g2, gameover, dx, dy, bw, bh);
 
             loadButton.visible(true);
             mainMenuButton.visible(true);

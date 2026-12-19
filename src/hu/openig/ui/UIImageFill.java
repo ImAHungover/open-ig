@@ -51,23 +51,31 @@ public class UIImageFill extends UIComponent {
         int h0 = height;
         if (horizontal) {
             if (start != null) {
-                x0 += start.getWidth();
-                w0 -= start.getWidth();
-                g2.drawImage(start, 0, 0, null);
+                int sw = RenderTools.logicalWidth(start);
+                int sh = RenderTools.logicalHeight(start);
+                x0 += sw;
+                w0 -= sw;
+                RenderTools.drawImageFitted(g2, start, 0, 0, sw, sh);
             }
             if (end != null) {
-                w0 -= end.getWidth();
-                g2.drawImage(end, x0 + w0, 0, null);
+                int ew = RenderTools.logicalWidth(end);
+                int eh = RenderTools.logicalHeight(end);
+                w0 -= ew;
+                RenderTools.drawImageFitted(g2, end, x0 + w0, 0, ew, eh);
             }
         } else {
             if (start != null) {
-                y0 += start.getHeight();
-                h0 -= start.getHeight();
-                g2.drawImage(start, 0, 0, null);
+                int sw = RenderTools.logicalWidth(start);
+                int sh = RenderTools.logicalHeight(start);
+                y0 += sh;
+                h0 -= sh;
+                RenderTools.drawImageFitted(g2, start, 0, 0, sw, sh);
             }
             if (end != null) {
-                h0 -= end.getHeight();
-                g2.drawImage(end, 0, y0 + h0, null);
+                int ew = RenderTools.logicalWidth(end);
+                int eh = RenderTools.logicalHeight(end);
+                h0 -= eh;
+                RenderTools.drawImageFitted(g2, end, 0, y0 + h0, ew, eh);
             }
         }
 

@@ -101,9 +101,9 @@ public class StarmapScreen extends ScreenBase {
         /** Vertical scrollknob rectangle. */
         final Rectangle vscrollKnobRect = new Rectangle();
         /** Minimum knob height constant. */
-        final int minimumKnobHeight = commons.starmap().vKnobTop.getHeight() + commons.starmap().vKnobBottom.getHeight();
+        final int minimumKnobHeight = RenderTools.logicalHeight(commons.starmap().vKnobTop) + RenderTools.logicalHeight(commons.starmap().vKnobBottom);
         /** Minimum knob width constant. */
-        final int minimumKnobWidth = commons.starmap().hKnobLeft.getHeight() + commons.starmap().hKnobRight.getHeight();
+        final int minimumKnobWidth = RenderTools.logicalHeight(commons.starmap().hKnobLeft) + RenderTools.logicalHeight(commons.starmap().hKnobRight);
         /**
          * Paint the scrollbars to the given graphics.
          * @param g2 the graphics
@@ -125,11 +125,11 @@ public class StarmapScreen extends ScreenBase {
             hscrollRect.x = rectangle.x;
             hscrollRect.y = rectangle.y + rectangle.height + 1;
             hscrollRect.width = rectangle.width - saveX;
-            hscrollRect.height = commons.starmap().hScrollFill.getHeight();
+            hscrollRect.height = RenderTools.logicalHeight(commons.starmap().hScrollFill);
 
             vscrollRect.x = rectangle.x + rectangle.width + 1;
             vscrollRect.y = rectangle.y;
-            vscrollRect.width = commons.starmap().vScrollFill.getWidth();
+            vscrollRect.width = RenderTools.logicalWidth(commons.starmap().vScrollFill);
             vscrollRect.height = rectangle.height - saveY;
 
             hscrollInnerRect.setLocation(hscrollRect.x + 2, hscrollRect.y + 2);
@@ -220,16 +220,19 @@ public class StarmapScreen extends ScreenBase {
      * @param fill the filler between the two images
      */
     static void paintHorizontally(Graphics2D g2, Rectangle origin, BufferedImage left, BufferedImage right, BufferedImage fill) {
-        g2.drawImage(left, origin.x, origin.y, null);
-        g2.drawImage(right, origin.x + origin.width - right.getWidth(), origin.y, null);
+        int lw = RenderTools.logicalWidth(left);
+        int lh = RenderTools.logicalHeight(left);
+        int rw = RenderTools.logicalWidth(right);
+        int rh = RenderTools.logicalHeight(right);
+        int fw = RenderTools.logicalWidth(fill);
+        int fh = RenderTools.logicalHeight(fill);
+        RenderTools.drawImageFitted(g2, left, origin.x, origin.y, lw, lh);
+        RenderTools.drawImageFitted(g2, right, origin.x + origin.width - rw, origin.y, rw, rh);
         Paint pt = g2.getPaint();
         g2.setPaint(new TexturePaint(fill,
-
-                new Rectangle(origin.x + left.getWidth(), origin.y
-                        , fill.getWidth(), fill.getHeight())));
-        g2.fillRect(origin.x + left.getWidth(), origin.y,
-
-                origin.width - left.getWidth() - right.getWidth(), fill.getHeight());
+                new Rectangle(origin.x + lw, origin.y, fw, fh)));
+        g2.fillRect(origin.x + lw, origin.y,
+                origin.width - lw - rw, fh);
         g2.setPaint(pt);
     }
     /**
@@ -241,18 +244,21 @@ public class StarmapScreen extends ScreenBase {
      * @param fill the filler between the two images
      */
     static void paintVertically(Graphics2D g2, Rectangle origin, BufferedImage top, BufferedImage bottom, BufferedImage fill) {
-        g2.drawImage(top, origin.x, origin.y, null);
-        g2.drawImage(bottom, origin.x, origin.y + origin.height - bottom.getHeight(), null);
+        int tw = RenderTools.logicalWidth(top);
+        int th = RenderTools.logicalHeight(top);
+        int bw = RenderTools.logicalWidth(bottom);
+        int bh = RenderTools.logicalHeight(bottom);
+        int fw = RenderTools.logicalWidth(fill);
+        int fh = RenderTools.logicalHeight(fill);
+        RenderTools.drawImageFitted(g2, top, origin.x, origin.y, tw, th);
+        RenderTools.drawImageFitted(g2, bottom, origin.x, origin.y + origin.height - bh, bw, bh);
         Paint pt = g2.getPaint();
 
         g2.setPaint(new TexturePaint(fill,
+                new Rectangle(origin.x, origin.y + th, fw, fh)));
 
-                new Rectangle(origin.x, origin.y  + top.getHeight()
-                        , fill.getWidth(), fill.getHeight())));
-
-        g2.fillRect(origin.x, origin.y + top.getHeight(),
-
-                origin.width, origin.height - top.getHeight() - bottom.getHeight());
+        g2.fillRect(origin.x, origin.y + th,
+                origin.width, origin.height - th - bh);
 
         g2.setPaint(pt);
     }
@@ -473,12 +479,16 @@ public class StarmapScreen extends ScreenBase {
         starmapWindow.y = 20;
         starmapWindow.width = width;
         starmapWindow.height = height - 37;
+        int vScrollW = RenderTools.logicalWidth(commons.starmap().vScrollFill);
+        int hScrollH = RenderTools.logicalHeight(commons.starmap().hScrollFill);
+        int panelVertW = RenderTools.logicalWidth(commons.starmap().panelVerticalFill);
+        int infoFillH = RenderTools.logicalHeight(commons.starmap().infoFill);
         if (config.showStarmapScroll) {
-            starmapWindow.width -= commons.starmap().vScrollFill.getWidth();
-            starmapWindow.height -= commons.starmap().hScrollFill.getHeight();
+            starmapWindow.width -= vScrollW;
+            starmapWindow.height -= hScrollH;
         }
         if (config.showStarmapLists) {
-            starmapWindow.width -= commons.starmap().panelVerticalFill.getWidth();
+            starmapWindow.width -= panelVertW;
             if (config.showStarmapScroll) {
                 starmapWindow.width -= 3;
             }
@@ -488,7 +498,7 @@ public class StarmapScreen extends ScreenBase {
             }
         }
         if (config.showStarmapInfo) {
-            starmapWindow.height -= commons.starmap().infoFill.getHeight();
+            starmapWindow.height -= infoFillH;
             if (config.showStarmapScroll) {
                 starmapWindow.height -= 3;
             }
@@ -498,10 +508,12 @@ public class StarmapScreen extends ScreenBase {
             }
         }
 
-        minimapRect.x = width - commons.starmap().minimap.getWidth();
-        minimapRect.y = height - commons.starmap().minimap.getHeight() - 17;
-        minimapRect.width = commons.starmap().minimap.getWidth();
-        minimapRect.height = commons.starmap().minimap.getHeight();
+        int minimapW = RenderTools.logicalWidth(commons.starmap().minimap);
+        int minimapH = RenderTools.logicalHeight(commons.starmap().minimap);
+        minimapRect.x = width - minimapW;
+        minimapRect.y = height - minimapH - 17;
+        minimapRect.width = minimapW;
+        minimapRect.height = minimapH;
 
         int saveX = 0;
         int saveY = 0;
@@ -509,33 +521,33 @@ public class StarmapScreen extends ScreenBase {
             if (!config.showStarmapLists) {
                 saveX += minimapRect.width + 1;
                 if (config.showStarmapScroll) {
-                    saveX -= commons.starmap().vScrollFill.getWidth() + 1;
+                    saveX -= vScrollW + 1;
                 }
             } else {
                 if (!config.showStarmapScroll) {
-                    saveX += commons.starmap().vScrollFill.getWidth() + 3;
+                    saveX += vScrollW + 3;
                 }
             }
             if (!config.showStarmapInfo) {
                 saveY += minimapRect.height + 1;
                 if (config.showStarmapScroll) {
-                    saveY -= commons.starmap().hScrollFill.getHeight() + 1;
+                    saveY -= hScrollH + 1;
                 }
             } else {
                 if (!config.showStarmapScroll) {
-                    saveY += commons.starmap().hScrollFill.getHeight() + 3;
+                    saveY += hScrollH + 3;
                 }
             }
         }
-        rightPanel.x = getInnerWidth() - commons.starmap().panelVerticalFill.getWidth();
+        rightPanel.x = getInnerWidth() - panelVertW;
         rightPanel.y = starmapWindow.y;
-        rightPanel.width = commons.starmap().panelVerticalFill.getWidth();
+        rightPanel.width = panelVertW;
         rightPanel.height = starmapWindow.height - saveY;
 
         bottomPanel.x = starmapWindow.x;
-        bottomPanel.y = height - 18 - commons.starmap().infoFill.getHeight();
+        bottomPanel.y = height - 18 - infoFillH;
         bottomPanel.width = starmapWindow.width - saveX;
-        bottomPanel.height = commons.starmap().infoFill.getHeight();
+        bottomPanel.height = infoFillH;
 
         scrollbarPainter.setBounds(starmapWindow, saveX, saveY);
 
@@ -544,13 +556,13 @@ public class StarmapScreen extends ScreenBase {
 
         // ..............................................................
         // the right subpanels
-        buttonsPanel.width = commons.starmap().panelVerticalFill.getWidth() - 4;
-        buttonsPanel.height = commons.common().infoButton[0].getHeight() + commons.common().bridgeButton[0].getHeight() + 2;
+        buttonsPanel.width = panelVertW - 4;
+        buttonsPanel.height = RenderTools.logicalHeight(commons.common().infoButton[0]) + RenderTools.logicalHeight(commons.common().bridgeButton[0]) + 2;
         buttonsPanel.x = rightPanel.x + 2;
         buttonsPanel.y = rightPanel.y + rightPanel.height - buttonsPanel.height;
 
         zoomingPanel.width = buttonsPanel.width;
-        zoomingPanel.height = commons.starmap().zoom[0].getHeight() + 2;
+        zoomingPanel.height = RenderTools.logicalHeight(commons.starmap().zoom[0]) + 2;
         zoomingPanel.x = buttonsPanel.x;
         zoomingPanel.y = buttonsPanel.y - zoomingPanel.height - 2;
 
@@ -561,10 +573,10 @@ public class StarmapScreen extends ScreenBase {
 
         planetFleetSplitterRange.x = zoomingPanel.x;
         planetFleetSplitterRange.width = zoomingPanel.width;
-        planetFleetSplitterRange.y = rightPanel.y + 16 + commons.starmap().backwards[0].getHeight()
-            + commons.starmap().colony[0].getHeight();
+        planetFleetSplitterRange.y = rightPanel.y + 16 + RenderTools.logicalHeight(commons.starmap().backwards[0])
+            + RenderTools.logicalHeight(commons.starmap().colony[0]);
         planetFleetSplitterRange.height = zoomingPanel.y - planetFleetSplitterRange.y
-            - 16 - commons.starmap().backwards[0].getHeight() - commons.starmap().equipment[0].getHeight();
+            - 16 - RenderTools.logicalHeight(commons.starmap().backwards[0]) - RenderTools.logicalHeight(commons.starmap().equipment[0]);
 
         planetFleetSplitterRect.x = planetFleetSplitterRange.x;
         planetFleetSplitterRect.width = planetFleetSplitterRange.width;
@@ -615,10 +627,10 @@ public class StarmapScreen extends ScreenBase {
         fleetsList.height = equipment.y - fleetsList.y;
 
         // ..............................................................
-        minimapRect.x = width - commons.starmap().minimap.getWidth();
-        minimapRect.y = height - commons.starmap().minimap.getHeight() - 17;
-        minimapRect.width = commons.starmap().minimap.getWidth();
-        minimapRect.height = commons.starmap().minimap.getHeight();
+        minimapRect.x = width - minimapW;
+        minimapRect.y = height - minimapH - 17;
+        minimapRect.width = minimapW;
+        minimapRect.height = minimapH;
 
         minimapInnerRect.setBounds(minimapRect);
         minimapInnerRect.x += 2;
@@ -1009,6 +1021,9 @@ public class StarmapScreen extends ScreenBase {
 
 //        fleetComposition.text(format("fleetstatus.composition", fs.battleshipCount, fs.cruiserCount, fs.fighterCount, fs.vehicleCount), true);
         fleetSpeed.text(format("fleetstatus.speed", fs.speed), true);
+        int ff = Math.max(fleetSpeed.width, fleetFirepower.width);
+        fleetSpeed.x = bottomPanel.width - 214 - ff - 10;
+        fleetFirepower.x = bottomPanel.width - 214 - ff - 10;
         if (fs.planet != null) {
             fleetPlanet.text(format("fleetstatus.nearby", fs.planet.name()), true);
         } else {
@@ -1303,7 +1318,7 @@ public class StarmapScreen extends ScreenBase {
         Shape save0 = g2.getClip();
 
         g2.clipRect(starmapClip.x, starmapClip.y, starmapClip.width, starmapClip.height);
-        g2.drawImage(commons.starmap().background, starmapRect.x, starmapRect.y, starmapRect.width, starmapRect.height, null);
+        RenderTools.drawImageFitted(g2, commons.starmap().background, starmapRect.x, starmapRect.y, starmapRect.width, starmapRect.height);
 
         double zoom = getZoom();
 
@@ -1528,9 +1543,9 @@ public class StarmapScreen extends ScreenBase {
         }
 
         if (config.showStarmapMinimap) {
-            g2.drawImage(commons.starmap().minimap, minimapRect.x, minimapRect.y, null);
+            RenderTools.drawImageFitted(g2, commons.starmap().minimap, minimapRect.x, minimapRect.y, minimapRect.width, minimapRect.height);
             g2.setColor(Color.WHITE);
-            g2.drawImage(world().galaxyModel.map, minimapInnerRect.x, minimapInnerRect.y, minimapInnerRect.width, minimapInnerRect.height, null);
+            RenderTools.drawImageFitted(g2, world().galaxyModel.map, minimapInnerRect.x, minimapInnerRect.y, minimapInnerRect.width, minimapInnerRect.height);
             g2.drawRect(minimapViewportRect.x, minimapViewportRect.y, minimapViewportRect.width - 1, minimapViewportRect.height - 1);
             g2.setClip(save0);
             g2.clipRect(minimapInnerRect.x, minimapInnerRect.y, minimapInnerRect.width, minimapInnerRect.height);
@@ -1575,7 +1590,7 @@ public class StarmapScreen extends ScreenBase {
         int di = (int)d;
         int x0 = (int)(starmapRect.x + p.x * zoom - d / 2);
         int y0 = (int)(starmapRect.y + p.y * zoom - d / 2);
-        g2.drawImage(phase, x0, y0, (int)d, (int)d, null);
+        RenderTools.drawImageFitted(g2, phase, x0, y0, (int)d, (int)d);
 
         int tw = commons.text().getTextWidth(nameFontSize, p.name());
         int xt = (int)(starmapRect.x + p.x * zoom - tw / 2d);

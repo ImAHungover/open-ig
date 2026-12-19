@@ -21,6 +21,7 @@ import hu.openig.model.Screens;
 import hu.openig.model.SoundType;
 import hu.openig.model.VideoMessage;
 import hu.openig.model.WalkPosition;
+import hu.openig.render.RenderTools;
 import hu.openig.render.TextRenderer;
 import hu.openig.screen.MediaPlayer;
 import hu.openig.screen.VideoRenderer;
@@ -74,6 +75,27 @@ public class BridgeScreen extends WalkableScreen {
     BufferedImage messageFront;
     /** The message back buffer. */
     BufferedImage messageBack;
+    /** Optional HD remastered static open message console overlay. */
+    BufferedImage messageConsoleHd;
+    /** Whether we already checked for an HD message console overlay. */
+    boolean messageConsoleHdChecked;
+    /** Smooth 0..1 right-hinged swing progress for the 4K HD message console. */
+    float messageSwing;
+    /** Swing timer driving the 60fps 4K right-hinged unfold/fold animation. */
+    Timer messageSwingTimer;
+    /**
+     * Load the 4K HD message console image once if available.
+     * @return the HD console image or null
+     */
+    BufferedImage ensureMessageConsoleHd() {
+        if (!messageConsoleHdChecked) {
+            messageConsoleHdChecked = true;
+            if (rl.get("bridge/messages_console", hu.openig.core.ResourceType.IMAGE) != null) {
+                messageConsoleHd = rl.getImage("bridge/messages_console");
+            }
+        }
+        return messageConsoleHd;
+    }
     /** The message lock. */
     final Lock messageLock = new ReentrantLock();
     /** The projector front buffer. */
@@ -278,6 +300,31 @@ public class BridgeScreen extends WalkableScreen {
         setTransitionsEnabled(false);
 
         openCloseAnimating = true;
+        if (ensureMessageConsoleHd() != null) {
+            if (messageSwingTimer != null) {
+                messageSwingTimer.stop();
+            }
+            messageSwing = 0.04f;
+            messageSwingTimer = new Timer(16, new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    messageSwing = Math.min(1f, messageSwing + 0.055f);
+                    askRepaint();
+                    if (messageSwing >= 1f) {
+                        messageSwingTimer.stop();
+                        messageOpen = true;
+                        openCloseAnimating = false;
+                        if (onMessageComplete != null) {
+                            onMessageComplete.invoke();
+                            onMessageComplete = null;
+                        }
+                        askRepaint();
+                    }
+                }
+            });
+            messageSwingTimer.start();
+            return;
+        }
         messageAnim = new MediaPlayer(commons, commons.world().getCurrentLevel().messageOpen, new SwappableRenderer() {
             @Override
             public BufferedImage getBackbuffer() {
@@ -327,6 +374,35 @@ public class BridgeScreen extends WalkableScreen {
     void playMessageClose() {
         openCloseAnimating = true;
         messageClosing = true;
+        if (ensureMessageConsoleHd() != null) {
+            if (messageSwingTimer != null) {
+                messageSwingTimer.stop();
+            }
+            messageSwing = 1f;
+            messageSwingTimer = new Timer(16, new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    messageSwing = Math.max(0f, messageSwing - 0.055f);
+                    askRepaint();
+                    if (messageSwing <= 0f) {
+                        messageSwingTimer.stop();
+                        messageOpen = false;
+                        messageClosing = false;
+                        openCloseAnimating = false;
+                        if (onMessageComplete != null) {
+                            onMessageComplete.invoke();
+                            onMessageComplete = null;
+                        }
+                        messageFront = messageAppearLast;
+                        setTransitionsEnabled(true);
+                        commons.control().moveMouse();
+                        askRepaint();
+                    }
+                }
+            });
+            messageSwingTimer.start();
+            return;
+        }
         messageAnim = new MediaPlayer(commons, commons.world().getCurrentLevel().messageClose, new SwappableRenderer() {
             @Override
             public BufferedImage getBackbuffer() {
@@ -760,12 +836,32 @@ public class BridgeScreen extends WalkableScreen {
 
         AffineTransform save1 = scaleDraw(g2, base, margin());
 
-        g2.drawImage(background, base.x, base.y, null);
+        RenderTools.drawWidescreenBackdrop(g2, background, base.x, base.y, base.width, base.height);
 
         messageLock.lock();
         try {
-            if (messageFront != null) {
-                g2.drawImage(messageFront, messageRect.x, messageRect.y, null);
+            BufferedImage hdConsole = ensureMessageConsoleHd();
+            if (hdConsole != null && (messageOpen || messageClosing || messageSwing > 0f)) {
+                // Smooth 60fps right-hinged 3D swing unfold of the transparent 4K titanium console.
+                float t = messageOpen && !messageClosing ? 1f : messageSwing;
+                float eased = 1f - (1f - t) * (1f - t) * (1f - t);
+                int drawW = Math.max(4, Math.round(messageRect.width * eased));
+                int drawX = messageRect.x + messageRect.width - drawW;
+                RenderTools.drawImageFitted(g2, hdConsole, drawX, messageRect.y, drawW, messageRect.height);
+            } else if (messageFront != null) {
+                if (!messageOpen && !openCloseAnimating && !messageClosing) {
+                    // Clip idle localized "Messages" handle to its 68px tab area so the opaque
+                    // 1996 video frame does not cover the 4K remastered bridge radar console.
+                    Shape saveMsgClip = g2.getClip();
+                    g2.clipRect(messageOpenRect.x, messageRect.y + 13, messageOpenRect.width, messageRect.height - 13);
+                    RenderTools.drawImageFitted(g2, messageFront, messageRect.x, messageRect.y, messageRect.width, messageRect.height);
+                    g2.setClip(saveMsgClip);
+                } else {
+                    Shape saveMsgClip = g2.getClip();
+                    g2.clipRect(messageRect.x, messageRect.y + 13, messageRect.width, messageRect.height - 13);
+                    RenderTools.drawImageFitted(g2, messageFront, messageRect.x, messageRect.y, messageRect.width, messageRect.height);
+                    g2.setClip(saveMsgClip);
+                }
             }
         } finally {
             messageLock.unlock();
@@ -774,10 +870,10 @@ public class BridgeScreen extends WalkableScreen {
         projectorLock.lock();
         try {
             if (projectorLast != null) {
-                g2.drawImage(projectorLast, projectorRect.x, projectorRect.y, null);
+                RenderTools.drawImageFitted(g2, projectorLast, projectorRect.x, projectorRect.y, projectorRect.width, projectorRect.height);
             } else
             if (projectorFront != null) {
-                g2.drawImage(projectorFront, projectorRect.x, projectorRect.y, null);
+                RenderTools.drawImageFitted(g2, projectorFront, projectorRect.x, projectorRect.y, projectorRect.width, projectorRect.height);
             }
         } finally {
             projectorLock.unlock();
@@ -832,18 +928,40 @@ public class BridgeScreen extends WalkableScreen {
             }
             g2.setClip(save0);
 
-            if (listOffset > 0) {
-                drawComponent(g2, listUp);
+            if (messageConsoleHd != null) {
+                // Highlight active titanium button ("Vétel" / "Adás") and active scroll arrows cleanly
+                // without covering the 4K hardware with low-res 1996 button sprites.
+                g2.setColor(new Color(0xCCFF5533, true));
+                if (receive.selected) {
+                    g2.drawRoundRect(receive.x, receive.y, receive.width - 1, receive.height - 1, 6, 6);
+                }
+                if (send.selected) {
+                    g2.drawRoundRect(send.x, send.y, send.width - 1, send.height - 1, 6, 6);
+                }
+                if (listOffset > 0) {
+                    g2.setColor(new Color(0x9966CCFF, true));
+                    g2.drawRoundRect(listUp.x, listUp.y, listUp.width - 1, listUp.height - 1, 4, 4);
+                }
+                if (listOffset < maxOffset) {
+                    g2.setColor(new Color(0x9966CCFF, true));
+                    g2.drawRoundRect(listDown.x, listDown.y, listDown.width - 1, listDown.height - 1, 4, 4);
+                }
             } else {
-                g2.drawImage(world().getCurrentLevel().upEmpty, listUp.x, listUp.y, null);
+                if (listOffset > 0) {
+                    drawComponent(g2, listUp);
+                } else {
+                    BufferedImage ue = world().getCurrentLevel().upEmpty;
+                    RenderTools.drawImageFitted(g2, ue, listUp.x, listUp.y, RenderTools.logicalWidth(ue), RenderTools.logicalHeight(ue));
+                }
+                if (listOffset < maxOffset) {
+                    drawComponent(g2, listDown);
+                } else {
+                    BufferedImage de = world().getCurrentLevel().downEmpty;
+                    RenderTools.drawImageFitted(g2, de, listDown.x, listDown.y, RenderTools.logicalWidth(de), RenderTools.logicalHeight(de));
+                }
+                drawComponent(g2, send);
+                drawComponent(g2, receive);
             }
-            if (listOffset < maxOffset) {
-                drawComponent(g2, listDown);
-            } else {
-                g2.drawImage(world().getCurrentLevel().downEmpty, listDown.x, listDown.y, null);
-            }
-            drawComponent(g2, send);
-            drawComponent(g2, receive);
 
         }
         if (!projectorOpen && !messageOpen && overTransitionArea() && !openCloseAnimating) {
@@ -870,7 +988,7 @@ public class BridgeScreen extends WalkableScreen {
         videoRect.setBounds(projectorRect.x + 103, projectorRect.y + 9, 320, 240);
         messageRect.setBounds(base.x + base.width - 298, base.y + base.height - 182, 298, 182);
 
-        messageListRect.setBounds(messageRect.x + 13, messageRect.y + 27, 180, 138);
+        messageListRect.setBounds(messageRect.x + 20, messageRect.y + 30, 173, 134);
 
         if (listUp != null) {
             listUp.location(messageRect.x + 231, messageRect.y + 106);

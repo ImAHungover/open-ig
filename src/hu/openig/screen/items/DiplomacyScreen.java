@@ -157,8 +157,7 @@ public class DiplomacyScreen extends WalkableScreen {
     @Override
     public void onInitialize() {
         base.setBounds(0, 0,
-
-                commons.diplomacy().base.getWidth(), commons.diplomacy().base.getHeight());
+                RenderTools.logicalWidth(commons.diplomacy().base), RenderTools.logicalHeight(commons.diplomacy().base));
 
         races = new OptionList(commons.text());
         stances = new OptionList(commons.text());
@@ -489,15 +488,15 @@ public class DiplomacyScreen extends WalkableScreen {
         AffineTransform savea = scaleDraw(g2, base, margin());
 
         RenderTools.darkenAround(base, width, height, g2, 0.5f, true);
-        g2.drawImage(commons.diplomacy().base, base.x, base.y, null);
+        RenderTools.drawWidescreenBackdrop(g2, commons.diplomacy().base, base.x, base.y, base.width, base.height);
 
         projectorLock.lock();
         try {
             if (projectorLast != null) {
-                g2.drawImage(projectorLast, projectorRect.x, projectorRect.y, null);
+                RenderTools.drawImageFitted(g2, projectorLast, projectorRect.x, projectorRect.y, projectorRect.width, projectorRect.height);
             } else
             if (projectorFront != null) {
-                g2.drawImage(projectorFront, projectorRect.x, projectorRect.y, null);
+                RenderTools.drawImageFitted(g2, projectorFront, projectorRect.x, projectorRect.y, projectorRect.width, projectorRect.height);
             }
         } finally {
             projectorLock.unlock();
@@ -510,7 +509,8 @@ public class DiplomacyScreen extends WalkableScreen {
         }
 
         if (headAnimation != null && headAnimation.images.size() > 0 && headAnimation.active) {
-            g2.drawImage(headAnimation.get(), base.x, base.y, null);
+            BufferedImage headImg = headAnimation.get();
+            RenderTools.drawImageFitted(g2, headImg, base.x, base.y, RenderTools.logicalWidth(headImg), RenderTools.logicalHeight(headImg));
         }
 
         if (!openCloseAnimating && !inCall) {

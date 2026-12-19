@@ -50,8 +50,8 @@ public class UIImageTabButton extends UIComponent {
         this.normal = normal;
         this.pressed = pressed;
         this.hovered = hovered != null ? hovered : normal;
-        this.width = normal.getWidth();
-        this.height = normal.getHeight();
+        this.width = RenderTools.logicalWidth(normal);
+        this.height = RenderTools.logicalHeight(normal);
     }
     /**
      * Creates an image button by using the elements of the supplied array.
@@ -65,8 +65,8 @@ public class UIImageTabButton extends UIComponent {
         this.normal = images[0];
         this.pressed = images.length > 1 ? images[1] : images[0];
         this.hovered = images.length > 2 ? images[2] : images[0];
-        this.width = normal.getWidth();
-        this.height = normal.getHeight();
+        this.width = RenderTools.logicalWidth(normal);
+        this.height = RenderTools.logicalHeight(normal);
     }
     /** Call the press action if set. */
     protected void doPress() {
@@ -77,16 +77,16 @@ public class UIImageTabButton extends UIComponent {
     @Override
     public void draw(Graphics2D g2) {
         if (!enabled && disabledPattern != null) {
-            g2.drawImage(normal, 0, 0, null);
+            RenderTools.drawImageFitted(g2, normal, 0, 0, width, height);
             RenderTools.fill(g2, 0, 0, width, height, disabledPattern);
         } else
         if (down) {
-            g2.drawImage(pressed, 0, 0, null);
+            RenderTools.drawImageFitted(g2, pressed, 0, 0, width, height);
         } else
         if (over) {
-            g2.drawImage(hovered, 0, 0, null);
+            RenderTools.drawImageFitted(g2, hovered, 0, 0, width, height);
         } else {
-            g2.drawImage(normal, 0, 0, null);
+            RenderTools.drawImageFitted(g2, normal, 0, 0, width, height);
         }
     }
     @Override

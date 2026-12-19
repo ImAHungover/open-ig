@@ -21,6 +21,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import hu.openig.core.*;
 import hu.openig.model.GalaxyGenerator.PlanetCandidate;
+import hu.openig.render.RenderTools;
 import hu.openig.render.TextRenderer;
 import hu.openig.utils.*;
 
@@ -2470,8 +2471,8 @@ public class World implements ModelLookup {
 
             BufferedImage ni = rl.getImage(xground.get("normal"));
             ge.normal = ImageUtils.split(ni, ni.getWidth() / nx, ni.getHeight() / ny);
-            ge.width = ni.getWidth() / nx;
-            ge.height = ni.getHeight() / ny;
+            ge.width = RenderTools.logicalWidth(ni) / nx;
+            ge.height = RenderTools.logicalHeight(ni) / ny;
 
             trimTransparencyOnSides(ge.normal);
 

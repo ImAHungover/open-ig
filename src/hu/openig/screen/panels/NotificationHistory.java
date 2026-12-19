@@ -114,21 +114,30 @@ public class NotificationHistory extends UIContainer {
             if ("message.yesterday_tax_income".equals(msg.text)
                     || "message.yesterday_trade_income".equals(msg.text)
             ) {
-                g2.drawImage(commons.statusbar().moneyNotification, 4, y + 2, null);
+                java.awt.image.BufferedImage mi = commons.statusbar().moneyNotification;
+                hu.openig.render.RenderTools.drawImageFitted(g2, mi, 4, y + 2,
+                        hu.openig.render.RenderTools.logicalWidth(mi), hu.openig.render.RenderTools.logicalHeight(mi));
             } else
             if (msg.targetProduct != null) {
-                g2.drawImage(commons.statusbar().productionNotify, 4, y + 2, null);
+                java.awt.image.BufferedImage pi = commons.statusbar().productionNotify;
+                hu.openig.render.RenderTools.drawImageFitted(g2, pi, 4, y + 2,
+                        hu.openig.render.RenderTools.logicalWidth(pi), hu.openig.render.RenderTools.logicalHeight(pi));
             } else
             if (msg.targetResearch != null) {
-                g2.drawImage(commons.statusbar().researchNotify, 4, y + 2, null);
+                java.awt.image.BufferedImage ri = commons.statusbar().researchNotify;
+                hu.openig.render.RenderTools.drawImageFitted(g2, ri, 4, y + 2,
+                        hu.openig.render.RenderTools.logicalWidth(ri), hu.openig.render.RenderTools.logicalHeight(ri));
             } else
             if (msg.targetPlanet != null) {
-                g2.drawImage(msg.targetPlanet.type.body[0], 4, y + 2, 16, 16, null);
+                hu.openig.render.RenderTools.drawImageFitted(g2, msg.targetPlanet.type.body[0], 4, y + 2, 16, 16);
             } else
             if (msg.targetFleet != null) {
-                int dx = (20 - msg.targetFleet.owner.fleetIcon.getWidth()) / 2;
-                int dy = (20 - msg.targetFleet.owner.fleetIcon.getHeight()) / 2;
-                g2.drawImage(msg.targetFleet.owner.fleetIcon, dx, y + dy, null);
+                java.awt.image.BufferedImage fi = msg.targetFleet.owner.fleetIcon;
+                int fw = hu.openig.render.RenderTools.logicalWidth(fi);
+                int fh = hu.openig.render.RenderTools.logicalHeight(fi);
+                int dx = (20 - fw) / 2;
+                int dy = (20 - fh) / 2;
+                hu.openig.render.RenderTools.drawImageFitted(g2, fi, dx, y + dy, fw, fh);
             }
 
             String msgText = commons.get(msg.text);

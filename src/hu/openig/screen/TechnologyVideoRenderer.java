@@ -145,6 +145,30 @@ public class TechnologyVideoRenderer {
 
                         images.add(fimg);
                            frameCount++;
+                    } else
+                    if (c == 'J') {
+                        int jlen = Integer.reverseBytes(in.readInt());
+                        byte[] jbytes = new byte[jlen];
+                        in.readFully(jbytes);
+                        final BufferedImage fimg = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(jbytes));
+                        if (fimg != null) {
+                            fimg.setAccelerationPriority(1.0f);
+                            if (frameCount == 0) {
+                                starttime = System.nanoTime();
+                            }
+                            SwingUtilities.invokeLater(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (!stopped) {
+                                        onFrame.invoke(fimg);
+                                    }
+                                }
+                            });
+                            starttime += (1000000000.0 / fps);
+                            LockSupport.parkNanos((Math.max(0, starttime - System.nanoTime())));
+                            images.add(fimg);
+                            frameCount++;
+                        }
                     }
                 }
             }
@@ -152,7 +176,7 @@ public class TechnologyVideoRenderer {
             Exceptions.add(ex);
         }
         if (images.size() > 0 && !stopped) {
-            final int frameSize = frames;
+            final int frameSize = images.size();
 
             final int delay = (((int)(1000 / fps)) / 25) * 25; // round frames down
             SwingUtilities.invokeLater(new Runnable() {

@@ -14,7 +14,7 @@
 <entry key="hostPorts-count">0</entry>
 <entry key="textCacheSize">0</entry>
 <entry key="intro">false</entry>
-<entry key="height">882</entry>
+<entry key="height">1080</entry>
 <entry key="muteMusic">false</entry>
 <entry key="reequipTanks">true</entry>
 <entry key="timestep">15</entry>
@@ -32,7 +32,7 @@
 <entry key="spacewarFreeformMovement">true</entry>
 <entry key="useStandardFonts">true</entry>
 <entry key="spacewarDiminishingAttach">true</entry>
-<entry key="left">253</entry>
+<entry key="left">0</entry>
 <entry key="aiAllowBuildingUpgrades">false</entry>
 <entry key="tileCacheSize">0</entry>
 <entry key="autoBuildLimit">20000</entry>
@@ -77,7 +77,7 @@
 <entry key="computerVoiceNotify">true</entry>
 <entry key="aiGroundAttackGetCloser">true</entry>
 <entry key="swapMouseButtons">false</entry>
-<entry key="width">1200</entry>
+<entry key="width">1920</entry>
 <entry key="ignore-count">0</entry>
 <entry key="disableOpenGL">false</entry>
 <entry key="customCursors">true</entry>

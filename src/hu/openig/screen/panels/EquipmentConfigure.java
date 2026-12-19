@@ -14,6 +14,7 @@ import hu.openig.model.InventoryItem;
 import hu.openig.model.InventorySlot;
 import hu.openig.model.ResearchType;
 import hu.openig.model.World;
+import hu.openig.render.RenderTools;
 import hu.openig.ui.UIComponent;
 import hu.openig.ui.UIMouse;
 import hu.openig.ui.UIMouse.Button;
@@ -53,12 +54,7 @@ public class EquipmentConfigure extends UIComponent {
             return;
         }
         BufferedImage image = type.equipmentCustomizeImage;
-        float fx = width * 1.0f / image.getWidth();
-        float fy = height * 1.0f / image.getHeight();
-        float f = Math.min(fx, fy);
-        int dx = (int)((width - image.getWidth() * f) / 2);
-        int dy = (int)((height - image.getHeight() * f) / 2);
-        g2.drawImage(image, dx, dy, (int)(image.getWidth() * f), (int)(image.getHeight() * f), null);
+        RenderTools.drawImageAspectFitted(g2, image, 0, 0, width, height);
 
         if (item == null) {
             return;

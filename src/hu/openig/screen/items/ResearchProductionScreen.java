@@ -692,7 +692,7 @@ public class ResearchProductionScreen extends ScreenBase implements ResearchProd
     public void draw(Graphics2D g2) {
         AffineTransform savea = scaleDraw(g2, base, margin());
         RenderTools.darkenAround(base, width, height, g2, 0.5f, true);
-        g2.drawImage(commons.research().basePanel, base.x, base.y, null);
+        RenderTools.drawImageFitted(g2, commons.research().basePanel, base.x, base.y, base.width, base.height);
 
         if (statistics == null || animationStep % 5 == 0) {
             statistics = player().getPlanetStatistics(null);
@@ -717,15 +717,15 @@ public class ResearchProductionScreen extends ScreenBase implements ResearchProd
             return;
         }
         UIImageTabButton c = mainComponents.get(player().runningResearch().category.main);
-        g2.drawImage(commons.research().current,
-
-                mainCategory.x + 5, c.y + (c.height - commons.research().current.getHeight()) / 2, null);
+        int curW = RenderTools.logicalWidth(commons.research().current);
+        int curH = RenderTools.logicalHeight(commons.research().current);
+        RenderTools.drawImageFitted(g2, commons.research().current,
+                mainCategory.x + 5, c.y + (c.height - curH) / 2, curW, curH);
         if (c.down) {
             c = subComponents.get(player().runningResearch().category);
             if (c != null) {
-                g2.drawImage(commons.research().current,
-
-                        subCategorySmall.x + 5, c.y + (c.height - commons.research().current.getHeight()) / 2, null);
+                RenderTools.drawImageFitted(g2, commons.research().current,
+                        subCategorySmall.x + 5, c.y + (c.height - curH) / 2, curW, curH);
             }
         }
     }
@@ -797,8 +797,7 @@ public class ResearchProductionScreen extends ScreenBase implements ResearchProd
     @Override
     public void onInitialize() {
         base.setBounds(0, 0,
-
-                commons.equipment().base.getWidth(), commons.equipment().base.getHeight());
+                RenderTools.logicalWidth(commons.equipment().base), RenderTools.logicalHeight(commons.equipment().base));
 
         addButton = new UIImageButton(commons.research().add);
         removeButton = new UIImageButton(commons.research().remove);

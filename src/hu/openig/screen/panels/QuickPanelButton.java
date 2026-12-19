@@ -66,8 +66,14 @@ public class QuickPanelButton extends UIComponent {
             commons.text().paintTo(g2, x0, 0 + 4, 10, textColor, text);
         }
 
-        g2.drawImage(commons.statusbar().iconBack, 0, 0, null);
-        g2.drawImage(icon, 0 + 7, 0 + 3, null);
+        hu.openig.render.RenderTools.drawImageFitted(g2, commons.statusbar().iconBack, 0, 0,
+                hu.openig.render.RenderTools.logicalWidth(commons.statusbar().iconBack),
+                hu.openig.render.RenderTools.logicalHeight(commons.statusbar().iconBack));
+        if (icon != null) {
+            hu.openig.render.RenderTools.drawImageFitted(g2, icon, 7, 3,
+                    hu.openig.render.RenderTools.logicalWidth(icon),
+                    hu.openig.render.RenderTools.logicalHeight(icon));
+        }
     }
     @Override
     public boolean mouse(UIMouse e) {

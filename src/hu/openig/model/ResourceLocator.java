@@ -9,6 +9,7 @@
 package hu.openig.model;
 
 import hu.openig.core.ResourceType;
+import hu.openig.render.RenderTools;
 import hu.openig.utils.Exceptions;
 import hu.openig.utils.IOUtils;
 import hu.openig.utils.ImageUtils;
@@ -84,6 +85,8 @@ public class ResourceLocator {
         ResourceType type;
         /** Is the container a ZIP file? */
         boolean zipContainer;
+        /** The overridden lower-priority resource place (e.g., 1x original when HD override is active). */
+        ResourcePlace fallback;
         @Override
         public boolean equals(Object obj) {
             if (obj instanceof ResourcePlace) {
@@ -298,7 +301,10 @@ public class ResourceLocator {
             rps = new HashMap<>();
             res.put(rp.language, rps);
         }
-        rps.put(rp.name, rp);
+        ResourcePlace prev = rps.put(rp.name, rp);
+        if (prev != null && !rp.container.equals(prev.container)) {
+            rp.fallback = prev;
+        }
     }
     /**
      * Analyze the contents of the directory.
@@ -410,11 +416,46 @@ public class ResourceLocator {
         }
         try (InputStream in = rp.open();
             BufferedInputStream bin = new BufferedInputStream(in, Math.max(8192, in.available()))) {
-            return optimizeImage(ImageIO.read(bin));
+            BufferedImage img = optimizeImage(ImageIO.read(bin));
+            if (rp.fallback != null) {
+                int[] dims = readPngDimensions(rp.fallback);
+                if (dims != null && (dims[0] != img.getWidth() || dims[1] != img.getHeight())) {
+                    RenderTools.registerLogicalSize(img, dims[0], dims[1]);
+                }
+            }
+            return img;
         } catch (IOException ex) {
             Exceptions.add(ex);
             throw new AssertionError("Resource error" + language + " " + resourceName);
         }
+    }
+    /**
+     * Read the width and height from a PNG file's 24-byte IHDR header without decoding pixels.
+     * @param rp the resource place
+     * @return {width, height} or null if not a valid PNG
+     */
+    private static int[] readPngDimensions(ResourcePlace rp) {
+        try (InputStream in = rp.open()) {
+            byte[] hdr = new byte[24];
+            int off = 0;
+            while (off < 24) {
+                int r = in.read(hdr, off, 24 - off);
+                if (r < 0) {
+                    return null;
+                }
+                off += r;
+            }
+            if ((hdr[0] & 0xFF) == 0x89 && hdr[1] == 'P' && hdr[2] == 'N' && hdr[3] == 'G') {
+                int w = ((hdr[16] & 0xFF) << 24) | ((hdr[17] & 0xFF) << 16) | ((hdr[18] & 0xFF) << 8) | (hdr[19] & 0xFF);
+                int h = ((hdr[20] & 0xFF) << 24) | ((hdr[21] & 0xFF) << 16) | ((hdr[22] & 0xFF) << 8) | (hdr[23] & 0xFF);
+                if (w > 0 && h > 0) {
+                    return new int[] { w, h };
+                }
+            }
+        } catch (Exception ex) {
+            // ignore
+        }
+        return null;
     }
     /**
      * Convert the image into a compatible format for local rendering.
@@ -548,8 +589,9 @@ public class ResourceLocator {
      */
     public BufferedImage[] getAnimation(String name, int width, int step) {
         BufferedImage img = getImage(name);
-        int n = width >= 0 ? img.getWidth() / width : step;
-        int w = width >= 0 ? width : img.getWidth() / step;
+        int lw = RenderTools.logicalWidth(img);
+        int w = width >= 0 ? Math.max(1, Math.round(width * (float)img.getWidth() / lw)) : img.getWidth() / step;
+        int n = width >= 0 ? img.getWidth() / w : step;
         BufferedImage[] result = new BufferedImage[n];
         for (int i = 0; i < result.length; i++) {
             result[i] = ImageUtils.newSubimage(img, i * w, 0, w, img.getHeight());

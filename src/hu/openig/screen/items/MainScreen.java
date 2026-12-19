@@ -225,14 +225,14 @@ public class MainScreen extends ScreenBase {
     public void draw(Graphics2D g2) {
         onResize(); // repaint might come before an onResize
 
-        int w = background.getWidth();
+        int w = base.width;
         g2.setColor(Color.BLACK);
         g2.fillRect(0, 0, getInnerWidth(), getInnerHeight());
 
         AffineTransform save0 = scaleDraw(g2, base, margin());
 
         g2.translate(base.x, base.y);
-        g2.drawImage(background, 0, 0, null);
+        RenderTools.drawWidescreenBackdrop(g2, background, 0, 0, base.width, base.height);
 
         RenderTools.setInterpolation(g2, true);
         BufferedImage tli = commons.background().openigTextLogo;

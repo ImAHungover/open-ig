@@ -27,10 +27,16 @@ public class Tile {
     public final int[] image;
     /** The overlay image for lights turned on. Can be shared freely between copies. */
     public final int[] lightMap;
-    /** The image width. */
+    /** The logical (1x) image width. */
     public final int imageWidth;
-    /** The image height. */
+    /** The logical (1x) image height. */
     public final int imageHeight;
+    /** The physical source image width in pixels. */
+    public final int pixelWidth;
+    /** The physical source image height in pixels. */
+    public final int pixelHeight;
+    /** The integer HD upscale factor (1 for original, 2 for 2x, 4 for 4x). */
+    public final int hdScale;
     /** The current alpha level of the image. */
     public float alpha = 1;
     /** The alpha percent on which the light map should be applied. */
@@ -60,16 +66,20 @@ public class Tile {
     public Tile(int width, int height, BufferedImage image, BufferedImage lightMap) {
         this.width = width;
         this.height = height;
-        this.imageWidth = image.getWidth();
-        this.imageHeight = image.getHeight();
+        this.pixelWidth = image.getWidth();
+        this.pixelHeight = image.getHeight();
+        int expected1xW = Math.max(1, (width - 1) * 30 + (height - 1) * 28 + 56);
+        this.hdScale = Math.max(1, Math.round((float)this.pixelWidth / expected1xW));
+        this.imageWidth = Math.max(1, this.pixelWidth / this.hdScale);
+        this.imageHeight = Math.max(1, this.pixelHeight / this.hdScale);
         // use ARGB images for the base
-        this.image = new int[this.imageWidth * this.imageHeight];
-        image.getRGB(0, 0, this.imageWidth, this.imageHeight, this.image, 0, this.imageWidth);
+        this.image = new int[this.pixelWidth * this.pixelHeight];
+        image.getRGB(0, 0, this.pixelWidth, this.pixelHeight, this.image, 0, this.pixelWidth);
         if (WORK.get()[0].length < this.image.length) {
             WORK.get()[0] = new int[this.image.length];
         }
         stripCache = new ImageStrip[width + height - 1];
-        if (lightMap != null) {
+        if (lightMap != null && lightMap.getWidth() == this.pixelWidth && lightMap.getHeight() == this.pixelHeight) {
             this.lightMap = createLightmapRLE(lightMap);
         } else {
             this.lightMap = null;
@@ -108,6 +118,9 @@ public class Tile {
         this.image = other.image;
         this.imageWidth = other.imageWidth;
         this.imageHeight = other.imageHeight;
+        this.pixelWidth = other.pixelWidth;
+        this.pixelHeight = other.pixelHeight;
+        this.hdScale = other.hdScale;
         this.lightMap = other.lightMap;
         this.alpha = other.alpha;
         this.stripCache = new ImageStrip[width + height - 1];
@@ -153,20 +166,24 @@ public class Tile {
      */
     private void createStrips() {
         int[] w = WORK.get()[0];
+        if (w.length < this.image.length) {
+            w = new int[this.image.length];
+            WORK.get()[0] = w;
+        }
         if (stripCache.length == 1) {
-            stripCache[0].image.setRGB(0, 0, Math.min(57, imageWidth), imageHeight, w, 0, imageWidth);
+            stripCache[0].image.setRGB(0, 0, Math.min(57 * hdScale, pixelWidth), pixelHeight, w, 0, pixelWidth);
         } else {
             for (int stripIndex = 0; stripIndex < stripCache.length; stripIndex++) {
-                int x0 = stripIndex >= height ? Tile.toScreenX(stripIndex - height + 1, -height + 1) : Tile.toScreenX(0, -stripIndex);
+                int x0 = (stripIndex >= height ? Tile.toScreenX(stripIndex - height + 1, -height + 1) : Tile.toScreenX(0, -stripIndex)) * hdScale;
                 int w0 = 30;
                 if (stripIndex < height - 1) {
                     w0 = 28;
                 } else if (stripIndex == stripCache.length - 1) {
                     w0 = 57;
                 }
-                w0 = Math.min(w0, imageWidth - x0);
+                w0 = Math.min(w0 * hdScale, pixelWidth - x0);
                 BufferedImage stripImage = stripCache[stripIndex].image;
-                stripImage.setRGB(0, 0, w0, stripImage.getHeight(), w, x0 + imageWidth * stripCache[stripIndex].yOffset, imageWidth);
+                stripImage.setRGB(0, 0, w0, stripImage.getHeight(), w, x0 + pixelWidth * (stripCache[stripIndex].yOffset * hdScale), pixelWidth);
             }
         }
     }
@@ -175,6 +192,10 @@ public class Tile {
      */
     private void applyLightMap() {
         int[] w = WORK.get()[0];
+        if (w.length < image.length) {
+            w = new int[image.length];
+            WORK.get()[0] = w;
+        }
         if (alpha < LIGHT_THRESHOLD) {
             for (int i = 0; i < image.length; i++) {
                 w[i] = ImageUtils.withAlphaNight(image[i], alpha, LIGHT_THRESHOLD);
@@ -195,9 +216,10 @@ public class Tile {
      */
     public BufferedImage getFullImage() {
         int[] w = WORK.get()[0];
-        BufferedImage result = new BufferedImage(imageWidth, imageHeight, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage result = new BufferedImage(pixelWidth, pixelHeight, BufferedImage.TYPE_INT_ARGB);
         computeImageWithLights();
-        result.setRGB(0, 0, imageWidth, imageHeight, w, 0, imageWidth);
+        w = WORK.get()[0];
+        result.setRGB(0, 0, pixelWidth, pixelHeight, w, 0, pixelWidth);
         return result;
     }
 
@@ -207,29 +229,34 @@ public class Tile {
      * @param x0 the starting X offset in the original image rbg array
      * @param stripWidth the width of the strip
      * @param strip the strip object
-     * @return height of the total trimmed area
+     * @return height of the total trimmed area in physical pixels
      * */
     int getHeightOfTrimmedArea(int x0, int stripWidth, ImageStrip strip) {
+        int pyOffset = 0;
         outer1:
-        for (int y = 0; y < imageHeight; y++) {
+        for (int y = 0; y < pixelHeight; y++) {
             for (int x = x0; x < x0 + stripWidth; x++) {
-                if ((image[y * imageWidth + x] & 0xFF000000) != 0) {
-                    strip.yOffset = (y == 0 ? 0 : y - 1);
+                if ((image[y * pixelWidth + x] & 0xFF000000) != 0) {
+                    pyOffset = (y == 0 ? 0 : y - 1);
                     break outer1;
                 }
             }
         }
+        // Align physical Y offset down to a multiple of hdScale so logical yOffset is exact
+        pyOffset = (pyOffset / hdScale) * hdScale;
+        strip.yOffset = pyOffset / hdScale;
         int trimmedHeight = 0;
         outer1:
-        for (int y = imageHeight - 1; y >= 0; y--) {
+        for (int y = pixelHeight - 1; y >= 0; y--) {
             for (int x = x0; x < x0 + stripWidth; x++) {
-                if ((image[y * imageWidth + x] & 0xFF000000) != 0) {
-                    trimmedHeight = (y == imageHeight ? 0 : imageHeight - y - 1);
+                if ((image[y * pixelWidth + x] & 0xFF000000) != 0) {
+                    trimmedHeight = (y == pixelHeight ? 0 : pixelHeight - y - 1);
                     break outer1;
                 }
             }
         }
-        return imageHeight - strip.yOffset - trimmedHeight;
+        int ph = Math.max(hdScale, pixelHeight - pyOffset - trimmedHeight);
+        return Math.min(pixelHeight - pyOffset, ph);
     }
 
     /** Allocate image memory for the strip cache. */
@@ -238,21 +265,26 @@ public class Tile {
         if (stripCache.length == 1) {
             stripCache[0] = new ImageStrip();
             stripCache[0].yOffset = 0;
-            stripCache[0].image = createImage(Math.min(57, imageWidth), imageHeight);
+            int pw = Math.min(57 * hdScale, pixelWidth);
+            stripCache[0].logicalWidth = Math.max(1, pw / hdScale);
+            stripCache[0].logicalHeight = imageHeight;
+            stripCache[0].image = createImage(pw, pixelHeight);
             stripCache[0].image.setAccelerationPriority(1.0f);
         } else {
             for (int stripIndex = 0; stripIndex < stripCache.length; stripIndex++) {
-                int x0 = stripIndex >= height ? Tile.toScreenX(stripIndex - height + 1, -height + 1) : Tile.toScreenX(0, -stripIndex);
+                int x0 = (stripIndex >= height ? Tile.toScreenX(stripIndex - height + 1, -height + 1) : Tile.toScreenX(0, -stripIndex)) * hdScale;
                 int w0 = 30;
                 if (stripIndex < height - 1) {
                     w0 = 28;
                 } else if (stripIndex == stripCache.length - 1) {
                     w0 = 57;
                 }
-                w0 = Math.min(w0, imageWidth - x0);
+                w0 = Math.min(w0 * hdScale, pixelWidth - x0);
                 stripCache[stripIndex] = new ImageStrip();
-                int height = getHeightOfTrimmedArea(x0, w0, stripCache[stripIndex]);
-                stripCache[stripIndex].image = createImage(w0, height);
+                int ph = getHeightOfTrimmedArea(x0, w0, stripCache[stripIndex]);
+                stripCache[stripIndex].logicalWidth = Math.max(1, w0 / hdScale);
+                stripCache[stripIndex].logicalHeight = Math.max(1, (ph + hdScale - 1) / hdScale);
+                stripCache[stripIndex].image = createImage(w0, ph);
                 stripCache[stripIndex].image.setAccelerationPriority(1.0f);
             }
         }
@@ -384,6 +416,10 @@ public class Tile {
     public static class ImageStrip {
         /** Y offset of the strip where the original image would begin if the strip created from it is trimmed vertically. */
         public int yOffset;
+        /** Logical (1x) width of this strip. */
+        public int logicalWidth;
+        /** Logical (1x) height of this strip. */
+        public int logicalHeight;
         /** Strip image. */
         public BufferedImage image;
 

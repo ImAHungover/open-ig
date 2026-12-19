@@ -136,10 +136,14 @@ public class ObjectivesView extends UIComponent {
         int dy = 0;
 
         if (o.state == ObjectiveState.FAILURE) {
-            g2.drawImage(commons.common().crossOut, x, y, null);
+            hu.openig.render.RenderTools.drawImageFitted(g2, commons.common().crossOut, x, y,
+                    hu.openig.render.RenderTools.logicalWidth(commons.common().crossOut),
+                    hu.openig.render.RenderTools.logicalHeight(commons.common().crossOut));
         } else
         if (o.state == ObjectiveState.SUCCESS) {
-            g2.drawImage(commons.common().checkmarkGreen, x, y, null);
+            hu.openig.render.RenderTools.drawImageFitted(g2, commons.common().checkmarkGreen, x, y,
+                    hu.openig.render.RenderTools.logicalWidth(commons.common().checkmarkGreen),
+                    hu.openig.render.RenderTools.logicalHeight(commons.common().checkmarkGreen));
         }
 
         dy += 3;

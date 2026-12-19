@@ -20,6 +20,7 @@ import javax.swing.SwingUtilities;
 
 import hu.openig.core.*;
 import hu.openig.model.*;
+import hu.openig.render.RenderTools;
 import hu.openig.screen.ScreenBase;
 import hu.openig.ui.*;
 import hu.openig.utils.U;
@@ -117,8 +118,7 @@ public class SingleplayerScreen extends ScreenBase {
 
     @Override
     public void onInitialize() {
-        base.setSize(commons.background().difficulty[0].getWidth(),
-                commons.background().difficulty[0].getHeight());
+        base.setSize(640, 442);
 
         playLabel = new UIGenericButton(
                 get("singleplayer.start_game"),
@@ -390,7 +390,7 @@ public class SingleplayerScreen extends ScreenBase {
 
         g2.setColor(Color.BLACK);
         g2.fillRect(0, 0, getInnerWidth(), getInnerHeight());
-        g2.drawImage(background, base.x, base.y, null);
+        RenderTools.drawImageFitted(g2, background, base.x, base.y, base.width, base.height);
 
         Composite cp = g2.getComposite();
         g2.setComposite(AlphaComposite.SrcOver.derive(0.75f));
@@ -431,8 +431,8 @@ public class SingleplayerScreen extends ScreenBase {
                 y += 20;
             }
             if (selectedDefinition.image != null) {
-                g2.drawImage(selectedDefinition.image, pictureRect.x + (pictureRect.width - selectedDefinition.image.getWidth()) / 2,
-                        pictureRect.y + (pictureRect.height - selectedDefinition.image.getHeight()) / 2, null);
+                RenderTools.drawImageAspectFitted(g2, selectedDefinition.image,
+                        pictureRect.x + 8, pictureRect.y + 8, pictureRect.width - 16, pictureRect.height - 16);
             }
         }
 

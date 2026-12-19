@@ -24,6 +24,7 @@ import java.awt.Color;
 import java.awt.Composite;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.event.KeyEvent;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
@@ -288,18 +289,36 @@ public class MovieScreen extends ScreenBase implements SwappableRenderer {
      * @param height the draw height
      */
     public void paintLabel(Graphics2D g2, int x0, int y0, int width, int height) {
+        int fontSize = Math.max(14, Math.min(34, height / 34));
+        int lineHeight = (int)Math.round(fontSize * 1.45);
+        int padX = Math.max(8, fontSize / 2);
+        int padY = Math.max(5, fontSize / 3);
         List<String> lines = new ArrayList<>();
-        int maxWidth = commons.text().wrapText(label, width, 14, lines);
-        int y = height - lines.size() * 21 - 7;
+        int maxWidth = commons.text().wrapText(label, Math.max(200, width - padX * 4), fontSize, lines);
+        int y = height - lines.size() * lineHeight - Math.max(12, height / 40);
         Composite cp = g2.getComposite();
-        g2.setComposite(AlphaComposite.SrcOver.derive(0.8f));
-        g2.fillRect(x0 + (width - maxWidth) / 2 - 3, y0 + y - 3, maxWidth + 6, lines.size() * 21 + 6);
-        g2.setComposite(cp);
+        Object prevAA = g2.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
+        try {
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setComposite(AlphaComposite.SrcOver.derive(0.78f));
+            g2.setColor(Color.BLACK);
+            g2.fillRoundRect(
+                    x0 + (width - maxWidth) / 2 - padX,
+                    y0 + y - padY,
+                    maxWidth + padX * 2,
+                    lines.size() * lineHeight + padY * 2,
+                    10, 10);
+        } finally {
+            g2.setComposite(cp);
+            if (prevAA != null) {
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, prevAA);
+            }
+        }
         for (String s : lines) {
-            int tw = commons.text().getTextWidth(14, s);
+            int tw = commons.text().getTextWidth(fontSize, s);
             int x = (width - tw) / 2;
-            commons.text().paintTo(g2, x0 + x, y0 + y, 14, TextRenderer.WHITE, s);
-            y += 21;
+            commons.text().paintTo(g2, x0 + x, y0 + y, fontSize, TextRenderer.WHITE, s);
+            y += lineHeight;
         }
     }
     @Override
