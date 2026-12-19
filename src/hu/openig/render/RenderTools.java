@@ -582,54 +582,10 @@ public final class RenderTools {
         int[] dims = LOGICAL_SIZES.get(img);
         return dims != null ? dims[1] : img.getHeight();
     }
-    /** Cached GPU-compatible pre-scaled copy of a large HD/4K backdrop. */
-    private static final class ScaledBackdropEntry {
-        final int width;
-        final int height;
-        final BufferedImage image;
-        ScaledBackdropEntry(int width, int height, BufferedImage image) {
-            this.width = width;
-            this.height = height;
-            this.image = image;
-        }
-    }
-    /** Weak cache mapping large HD/4K source images to their viewport-scaled GPU-compatible copy. */
-    private static final Map<BufferedImage, ScaledBackdropEntry> SCALED_BACKDROPS =
-            Collections.synchronizedMap(new WeakHashMap<>());
     /**
-     * Return a cached GPU-compatible pre-scaled copy of a large HD/4K image at the target physical dimensions.
-     * @param g2 the active graphics context
-     * @param img the source HD/4K image
-     * @param physW physical target width in pixels
-     * @param physH physical target height in pixels
-     * @return the cached pre-scaled image
-     */
-    private static BufferedImage getScaledBackdrop(Graphics2D g2, BufferedImage img, int physW, int physH) {
-        ScaledBackdropEntry entry = SCALED_BACKDROPS.get(img);
-        if (entry != null && entry.width == physW && entry.height == physH) {
-            return entry.image;
-        }
-        GraphicsConfiguration gc = g2.getDeviceConfiguration();
-        int transparency = img.getColorModel().hasAlpha() ? Transparency.TRANSLUCENT : Transparency.OPAQUE;
-        BufferedImage scaled = gc != null
-                ? gc.createCompatibleImage(physW, physH, transparency)
-                : new BufferedImage(physW, physH,
-                        img.getColorModel().hasAlpha() ? BufferedImage.TYPE_INT_ARGB : BufferedImage.TYPE_INT_RGB);
-        Graphics2D sg = scaled.createGraphics();
-        try {
-            sg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-            sg.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-            sg.drawImage(img, 0, 0, physW, physH, null);
-        } finally {
-            sg.dispose();
-        }
-        SCALED_BACKDROPS.put(img, new ScaledBackdropEntry(physW, physH, scaled));
-        return scaled;
-    }
-    /**
-     * Draw an image fitted into the logical target rectangle, using a GPU-compatible
-     * viewport cache for large HD/4K backdrops and high-quality bicubic interpolation
-     * when the source image resolution differs from the target size.
+     * Draw an image fitted into the logical target rectangle using hardware-friendly
+     * bilinear interpolation for silky 60fps performance across menus, PlanetScreen,
+     * and 4K/16:9 backdrops on macOS Apple Silicon.
      * @param g2 the graphics context
      * @param img the image to draw
      * @param x logical x coordinate
@@ -645,25 +601,11 @@ public final class RenderTools {
             g2.drawImage(img, x, y, null);
             return;
         }
-        // Cache large HD/4K backdrops at physical viewport resolution to avoid per-frame CPU resampling
-        if ((img.getWidth() >= 1200 || img.getHeight() >= 900)) {
-            AffineTransform tx = g2.getTransform();
-            if (tx.getShearX() == 0.0 && tx.getShearY() == 0.0) {
-                int physW = Math.max(1, (int)Math.round(targetW * Math.abs(tx.getScaleX())));
-                int physH = Math.max(1, (int)Math.round(targetH * Math.abs(tx.getScaleY())));
-                if (physW <= 4096 && physH <= 4096
-                        && (physW != img.getWidth() || physH != img.getHeight())) {
-                    BufferedImage cached = getScaledBackdrop(g2, img, physW, physH);
-                    g2.drawImage(cached, x, y, targetW, targetH, null);
-                    return;
-                }
-            }
-        }
         Object prevInterp = g2.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
         Object prevRender = g2.getRenderingHint(RenderingHints.KEY_RENDERING);
         try {
-            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-            g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_SPEED);
             g2.drawImage(img, x, y, targetW, targetH, null);
         } finally {
             if (prevInterp != null) {

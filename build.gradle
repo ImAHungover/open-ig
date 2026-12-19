@@ -30,7 +30,7 @@ sourceSets {
 
 application {
     mainClass = 'hu.openig.Startup'
-    applicationDefaultJvmArgs = ['-Xmx4G', '-Dsun.java2d.metal=true']
+    applicationDefaultJvmArgs = ['-Xmx4G']
 }
 
 jar {

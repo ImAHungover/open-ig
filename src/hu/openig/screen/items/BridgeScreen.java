@@ -35,12 +35,17 @@ import hu.openig.utils.Exceptions;
 import hu.openig.utils.Parallels;
 
 import java.awt.AlphaComposite;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Composite;
+import java.awt.GradientPaint;
 import java.awt.Graphics2D;
+import java.awt.Paint;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.Shape;
+import java.awt.Stroke;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
@@ -817,6 +822,60 @@ public class BridgeScreen extends WalkableScreen {
         }
     }
 
+    /**
+     * Draw a sleek, transparent-background brushed-titanium idle message tab handle
+     * matching the 4K titanium console without any opaque 1996 rectangular cutout.
+     * @param g2 the graphics context
+     * @param r the messageOpenRect bounds in logical coordinates
+     */
+    private void drawTitaniumMessageHandle(Graphics2D g2, Rectangle r) {
+        if (r == null || r.width <= 0 || r.height <= 0) {
+            return;
+        }
+        int w = 32;
+        int x = r.x + r.width - w;
+        int y = r.y + 16;
+        int h = Math.max(96, r.height - 24);
+        int arc = 10;
+
+        Object prevAA = g2.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
+        Paint prevPaint = g2.getPaint();
+        Stroke prevStroke = g2.getStroke();
+        Composite prevComp = g2.getComposite();
+        try {
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            // Sleek dark translucent HUD pull-tab docked flush to right edge
+            g2.setComposite(AlphaComposite.SrcOver.derive(0.76f));
+            g2.setPaint(new GradientPaint(x, y, new Color(22, 32, 38), x + w, y, new Color(12, 18, 22)));
+            g2.fillRoundRect(x, y, w + arc, h, arc, arc);
+
+            // Subtle cyan/titanium left edge accent
+            g2.setComposite(AlphaComposite.SrcOver.derive(0.85f));
+            g2.setStroke(new BasicStroke(1.2f));
+            g2.setColor(new Color(90, 175, 195));
+            g2.drawRoundRect(x, y, w + arc, h, arc, arc);
+
+            // Vertical title text ("ÜZENETEK" for Hungarian, "MESSAGES" otherwise)
+            String title = "hu".equalsIgnoreCase(config.language) ? "ÜZENETEK" : "MESSAGES";
+            int len = title.length();
+            int fontSize = 10;
+            int step = Math.max(11, (h - 20) / len);
+            int ty = y + (h - step * len) / 2 + 1;
+            for (int i = 0; i < len; i++) {
+                String ch = title.substring(i, i + 1);
+                int cw = commons.text().getTextWidth(fontSize, ch);
+                commons.text().paintTo(g2, x + (w - cw) / 2, ty + i * step, fontSize, TextRenderer.LIGHT_GREEN, ch);
+            }
+        } finally {
+            g2.setComposite(prevComp);
+            g2.setStroke(prevStroke);
+            g2.setPaint(prevPaint);
+            if (prevAA != null) {
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, prevAA);
+            }
+        }
+    }
+
     @Override
     public void draw(Graphics2D g2) {
         if (lastLevel != world().level) {
@@ -848,6 +907,9 @@ public class BridgeScreen extends WalkableScreen {
                 int drawW = Math.max(4, Math.round(messageRect.width * eased));
                 int drawX = messageRect.x + messageRect.width - drawW;
                 RenderTools.drawImageFitted(g2, hdConsole, drawX, messageRect.y, drawW, messageRect.height);
+            } else if (hdConsole != null && messageFront != null && !messageOpen && !openCloseAnimating && !messageClosing) {
+                // Sleek transparent-background brushed-titanium idle handle (zero 1996 rectangular cutout)
+                drawTitaniumMessageHandle(g2, messageOpenRect);
             } else if (messageFront != null) {
                 if (!messageOpen && !openCloseAnimating && !messageClosing) {
                     // Clip idle localized "Messages" handle to its 68px tab area so the opaque
@@ -983,10 +1045,29 @@ public class BridgeScreen extends WalkableScreen {
     @Override
     public void onResize() {
         scaleResize(base, margin());
-        messageOpenRect.setBounds(base.x + 572, base.y + 292, 68, 170);
+        // On 16:9 widescreen viewports, dock the message handle & console flush to the visible right edge
+        // so it never floats over the right-side bridge consoles.
+        int extraRight = 0;
+        if (config.scaleAllScreens && base.width > 0 && base.height > 0) {
+            double availH = Math.max(1.0, getInnerHeight() - 38.0);
+            double scale = Math.min(getInnerWidth() * 1.0 / base.width, availH / base.height);
+            if (scale > 0) {
+                int visW = (int)Math.floor(getInnerWidth() / scale);
+                extraRight = Math.max(0, (visW - base.width) / 2);
+                // Clamp to the actual drawn backdrop right edge (for 21:9 ultrawide displays)
+                double bgAspect = (background != null && background.getHeight() > 0)
+                        ? (background.getWidth() * 1.0 / background.getHeight())
+                        : (16.0 / 9.0);
+                int bgDrawW = Math.max(base.width, (int)Math.round(base.height * bgAspect));
+                int maxBgExtra = Math.max(0, (bgDrawW - base.width) / 2);
+                extraRight = Math.min(extraRight, maxBgExtra);
+            }
+        }
+        int rightEdge = base.x + base.width + extraRight;
+        messageOpenRect.setBounds(rightEdge - 56, base.y + base.height - 160, 56, 160);
         projectorRect.setBounds(base.x + (base.width - 524) / 2 - 4, base.y, 524, 258);
         videoRect.setBounds(projectorRect.x + 103, projectorRect.y + 9, 320, 240);
-        messageRect.setBounds(base.x + base.width - 298, base.y + base.height - 182, 298, 182);
+        messageRect.setBounds(rightEdge - 298, base.y + base.height - 182, 298, 182);
 
         messageListRect.setBounds(messageRect.x + 20, messageRect.y + 30, 173, 134);
 
