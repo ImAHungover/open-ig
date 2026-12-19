@@ -754,8 +754,8 @@ public class StarmapScreen extends ScreenBase {
     private void computeViewport() {
         double zoom = getZoom();
 
-        starmapRect.width = (int)(commons.starmap().background.getWidth() * zoom);
-        starmapRect.height = (int)(commons.starmap().background.getHeight() * zoom);
+        starmapRect.width = (int)(RenderTools.logicalWidth(commons.starmap().background) * zoom);
+        starmapRect.height = (int)(RenderTools.logicalHeight(commons.starmap().background) * zoom);
 
         if (starmapRect.width < starmapWindow.width) {
             xOffset = -(starmapWindow.width - starmapRect.width) / 2;
@@ -1457,10 +1457,12 @@ public class StarmapScreen extends ScreenBase {
                     icon = extraFleet2;
                 }
 
-                int x0 = (int)(starmapRect.x + f.x * zoom - icon.getWidth() / 2d);
-                int y0 = (int)(starmapRect.y + f.y * zoom - icon.getHeight() / 2d);
+                int iw = RenderTools.logicalWidth(icon);
+                int ih = RenderTools.logicalHeight(icon);
+                int x0 = (int)(starmapRect.x + f.x * zoom - iw / 2d);
+                int y0 = (int)(starmapRect.y + f.y * zoom - ih / 2d);
 
-                g2.drawImage(icon, x0, y0, null);
+                RenderTools.drawImageFitted(g2, icon, x0, y0, iw, ih);
 
                 String fleetName = f.name();
                 if (knowledge(f, FleetKnowledge.VISIBLE) == 0) {
@@ -1468,7 +1470,9 @@ public class StarmapScreen extends ScreenBase {
                 }
                 int tw = commons.text().getTextWidth(nameFontSize, fleetName);
                 int xt = (int)(starmapRect.x + f.x * zoom - tw / 2d);
-                int yt = (int)(starmapRect.y + f.y * zoom + f.owner.fleetIcon.getHeight() / 2d) + 3;
+                int fiw = RenderTools.logicalWidth(f.owner.fleetIcon);
+                int fih = RenderTools.logicalHeight(f.owner.fleetIcon);
+                int yt = (int)(starmapRect.y + f.y * zoom + fih / 2d) + 3;
                 if (showFleetNames) {
                     commons.text().paintTo(g2, xt, yt, nameFontSize, f.owner.color, fleetName);
                 }
@@ -1478,17 +1482,17 @@ public class StarmapScreen extends ScreenBase {
                     } else {
                         g2.setColor(Color.GRAY);
                     }
-                    g2.drawRect(x0 - 1, y0 - 1, f.owner.fleetIcon.getWidth() + 2, f.owner.fleetIcon.getHeight() + 2);
+                    g2.drawRect(x0 - 1, y0 - 1, fiw + 2, fih + 2);
                 }
                 // indicate interesting fleets
                 if (minimapPlanetBlink) {
                     if (world().infectedFleets.containsKey(f.id)) {
                         g2.setColor(Color.RED);
-                        g2.drawRect(x0 - 2, y0 - 2, f.owner.fleetIcon.getWidth() + 4, f.owner.fleetIcon.getHeight() + 4);
+                        g2.drawRect(x0 - 2, y0 - 2, fiw + 4, fih + 4);
                     }
                     if (world().scripting.fleetBlink(f)) {
                         g2.setColor(Color.RED);
-                        g2.drawRect(x0 - 3, y0 - 3, f.owner.fleetIcon.getWidth() + 6, f.owner.fleetIcon.getHeight() + 6);
+                        g2.drawRect(x0 - 3, y0 - 3, fiw + 6, fih + 6);
                     }
                 }
             }
@@ -1555,8 +1559,8 @@ public class StarmapScreen extends ScreenBase {
                     continue;
                 }
                 if (p != planet() || minimapPlanetBlink) {
-                    int x0 = minimapInnerRect.x + (p.x * minimapInnerRect.width / commons.starmap().background.getWidth());
-                    int y0 = minimapInnerRect.y + (p.y * minimapInnerRect.height / commons.starmap().background.getHeight());
+                    int x0 = minimapInnerRect.x + (p.x * minimapInnerRect.width / RenderTools.logicalWidth(commons.starmap().background));
+                    int y0 = minimapInnerRect.y + (p.y * minimapInnerRect.height / RenderTools.logicalHeight(commons.starmap().background));
                     if (p.owner != null && knowledge(p, PlanetKnowledge.OWNER) >= 0) {
                         g2.setColor(p.owner.awtColor());
                     } else {
@@ -1628,7 +1632,7 @@ public class StarmapScreen extends ScreenBase {
             // paint military spaceport icon if any
             if (ps.hasMilitarySpaceport) {
                 BufferedImage msi = commons.starmap().militarySpaceportIcon;
-                int msix = (int)(x0 + d / 2d - msi.getWidth() / 2d); // xt - msi.getWidth() - 1;
+                int msix = (int)(x0 + d / 2d - RenderTools.logicalWidth(msi) / 2d); // xt - msi.getWidth() - 1;
                 int msiy = yt + nameFontSize + 2;
                 g2.drawImage(msi, msix , msiy, null);
             }
@@ -1721,7 +1725,7 @@ public class StarmapScreen extends ScreenBase {
     void renderExplorationLimits(Graphics2D g2) {
         if (player().explorationOuterLimit != null) {
 
-            Area a = new Area(new Rectangle(0, 0, world().galaxyModel.map.getWidth(), world().galaxyModel.map.getHeight()));
+            Area a = new Area(new Rectangle(0, 0, RenderTools.logicalWidth(world().galaxyModel.map), RenderTools.logicalHeight(world().galaxyModel.map)));
             a.subtract(new Area(player().explorationOuterLimit));
 
             g2.setColor(EXPLORATION_FOG);
@@ -1805,8 +1809,8 @@ public class StarmapScreen extends ScreenBase {
         }
         for (Fleet f : vf) {
             if ((!enemyOnly || f.owner != owner) && (f != except)) {
-                int w = f.owner.fleetIcon.getWidth();
-                int h = f.owner.fleetIcon.getHeight();
+                int w = RenderTools.logicalWidth(f.owner.fleetIcon);
+                int h = RenderTools.logicalHeight(f.owner.fleetIcon);
                 int x0 = (int)(starmapRect.x + f.x * zoom - w * 0.5);
                 int y0 = (int)(starmapRect.y + f.y * zoom - h * 0.5);
                 if (x0 <= x && x <= x0 + w && y0 <= y && y <= y0 + h) {
@@ -2241,8 +2245,8 @@ public class StarmapScreen extends ScreenBase {
                 return !player().explorationOuterLimit.contains(pt);
             }
         }
-        int w = commons.starmap().background.getWidth();
-        int h = commons.starmap().background.getHeight();
+        int w = RenderTools.logicalWidth(commons.starmap().background);
+        int h = RenderTools.logicalHeight(commons.starmap().background);
         return !(pt.x >= 0 && pt.y >= 0 && pt.x <= w && pt.y <= h);
     }
     /**
@@ -3266,8 +3270,8 @@ public class StarmapScreen extends ScreenBase {
     public void zoomToFit() {
         int mw = starmapWindow.width;
         int mh = starmapWindow.height;
-        int w = world().galaxyModel.map.getWidth();
-        int h = world().galaxyModel.map.getHeight();
+        int w = RenderTools.logicalWidth(world().galaxyModel.map);
+        int h = RenderTools.logicalHeight(world().galaxyModel.map);
 
         if (player().explorationOuterLimit != null) {
             w = player().explorationOuterLimit.width;
