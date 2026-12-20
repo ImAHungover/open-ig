@@ -832,11 +832,11 @@ public class BridgeScreen extends WalkableScreen {
         if (r == null || r.width <= 0 || r.height <= 0) {
             return;
         }
-        int w = 32;
-        int x = r.x + r.width - w;
+        int w = 30;
+        int x = r.x + r.width - w - 2;
         int y = r.y + 16;
         int h = Math.max(96, r.height - 24);
-        int arc = 10;
+        int arc = 8;
 
         Object prevAA = g2.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
         Paint prevPaint = g2.getPaint();
@@ -844,16 +844,16 @@ public class BridgeScreen extends WalkableScreen {
         Composite prevComp = g2.getComposite();
         try {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            // Sleek dark translucent HUD pull-tab docked flush to right edge
+            // Sleek dark translucent HUD pull-tab docked flush inside the right edge of the bridge artwork
             g2.setComposite(AlphaComposite.SrcOver.derive(0.76f));
             g2.setPaint(new GradientPaint(x, y, new Color(22, 32, 38), x + w, y, new Color(12, 18, 22)));
-            g2.fillRoundRect(x, y, w + arc, h, arc, arc);
+            g2.fillRoundRect(x, y, w, h, arc, arc);
 
-            // Subtle cyan/titanium left edge accent
+            // Subtle cyan/titanium edge accent
             g2.setComposite(AlphaComposite.SrcOver.derive(0.85f));
             g2.setStroke(new BasicStroke(1.2f));
             g2.setColor(new Color(90, 175, 195));
-            g2.drawRoundRect(x, y, w + arc, h, arc, arc);
+            g2.drawRoundRect(x, y, w, h, arc, arc);
 
             // Vertical title text ("ÜZENETEK" for Hungarian, "MESSAGES" otherwise)
             String title = "hu".equalsIgnoreCase(config.language) ? "ÜZENETEK" : "MESSAGES";
@@ -992,21 +992,32 @@ public class BridgeScreen extends WalkableScreen {
 
             if (messageConsoleHd != null) {
                 // Highlight active titanium button ("Vétel" / "Adás") and active scroll arrows cleanly
-                // without covering the 4K hardware with low-res 1996 button sprites.
-                g2.setColor(new Color(0xCCFF5533, true));
-                if (receive.selected) {
-                    g2.drawRoundRect(receive.x, receive.y, receive.width - 1, receive.height - 1, 6, 6);
-                }
-                if (send.selected) {
-                    g2.drawRoundRect(send.x, send.y, send.width - 1, send.height - 1, 6, 6);
-                }
-                if (listOffset > 0) {
-                    g2.setColor(new Color(0x9966CCFF, true));
-                    g2.drawRoundRect(listUp.x, listUp.y, listUp.width - 1, listUp.height - 1, 4, 4);
-                }
-                if (listOffset < maxOffset) {
-                    g2.setColor(new Color(0x9966CCFF, true));
-                    g2.drawRoundRect(listDown.x, listDown.y, listDown.width - 1, listDown.height - 1, 4, 4);
+                // aligned to the 4K brushed-titanium console bezels.
+                Object prevAA = g2.getRenderingHint(RenderingHints.KEY_ANTIALIASING);
+                Stroke prevSt = g2.getStroke();
+                try {
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    g2.setStroke(new BasicStroke(1.5f));
+                    g2.setColor(new Color(0xDDFF6633, true));
+                    if (receive.selected) {
+                        g2.drawRoundRect(receive.x + 2, receive.y + 2, receive.width - 6, receive.height - 5, 5, 5);
+                    }
+                    if (send.selected) {
+                        g2.drawRoundRect(send.x + 2, send.y + 2, send.width - 6, send.height - 5, 5, 5);
+                    }
+                    if (listOffset > 0) {
+                        g2.setColor(new Color(0xAA66CCFF, true));
+                        g2.drawRoundRect(listUp.x + 2, listUp.y + 2, listUp.width - 5, listUp.height - 6, 4, 4);
+                    }
+                    if (listOffset < maxOffset) {
+                        g2.setColor(new Color(0xAA66CCFF, true));
+                        g2.drawRoundRect(listDown.x + 2, listDown.y + 2, listDown.width - 5, listDown.height - 6, 4, 4);
+                    }
+                } finally {
+                    g2.setStroke(prevSt);
+                    if (prevAA != null) {
+                        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, prevAA);
+                    }
                 }
             } else {
                 if (listOffset > 0) {
@@ -1069,13 +1080,20 @@ public class BridgeScreen extends WalkableScreen {
         videoRect.setBounds(projectorRect.x + 103, projectorRect.y + 9, 320, 240);
         messageRect.setBounds(rightEdge - 298, base.y + base.height - 182, 298, 182);
 
-        messageListRect.setBounds(messageRect.x + 20, messageRect.y + 30, 173, 134);
+        messageListRect.setBounds(messageRect.x + 20, messageRect.y + 22, 173, 130);
 
         if (listUp != null) {
-            listUp.location(messageRect.x + 231, messageRect.y + 106);
-            listDown.location(messageRect.x + 231, messageRect.y + 142);
-            send.location(messageRect.x + 220, messageRect.y + 67);
-            receive.location(messageRect.x + 220, messageRect.y + 29);
+            if (ensureMessageConsoleHd() != null) {
+                listUp.location(messageRect.x + 232, messageRect.y + 98);
+                listDown.location(messageRect.x + 232, messageRect.y + 132);
+                send.location(messageRect.x + 221, messageRect.y + 62);
+                receive.location(messageRect.x + 221, messageRect.y + 25);
+            } else {
+                listUp.location(messageRect.x + 231, messageRect.y + 106);
+                listDown.location(messageRect.x + 231, messageRect.y + 142);
+                send.location(messageRect.x + 220, messageRect.y + 67);
+                receive.location(messageRect.x + 220, messageRect.y + 29);
+            }
         }
 
     }
