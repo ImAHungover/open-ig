@@ -244,19 +244,26 @@ public class MovieScreen extends ScreenBase implements SwappableRenderer {
             try {
                 RenderTools.setInterpolation(g2, true);
                 if (config.movieScale) {
-                    double sx = getInnerWidth() / 640.0;
-                    double sy = getInnerHeight() / 480.0;
+                    int fw = frontBuffer.getWidth();
+                    int fh = frontBuffer.getHeight();
+                    double aspect = fh > 0 ? (fw * 1.0 / fh) : (4.0 / 3.0);
+                    // Preserve native 16:9 widescreen for remastered HD Veo videos (e.g. 1280x720),
+                    // while keeping legacy 320x200 / 640x240 / 1280x800 assets in their 4:3 frame.
+                    double logicalW = (fw >= 1200 && aspect >= 1.70 && aspect <= 1.85) ? fw : 640.0;
+                    double logicalH = (fw >= 1200 && aspect >= 1.70 && aspect <= 1.85) ? fh : 480.0;
+                    double sx = getInnerWidth() / logicalW;
+                    double sy = getInnerHeight() / logicalH;
                     double scalex = Math.min(sx, sy);
                     double scaley = scalex;
                     // center the image
                     AffineTransform save0 = g2.getTransform();
-                    double dx = getInnerWidth() - (640 * scalex);
-                    double dy = getInnerHeight() - (480 * scaley);
+                    double dx = getInnerWidth() - (logicalW * scalex);
+                    double dy = getInnerHeight() - (logicalH * scaley);
 
                     g2.translate(dx / 2,
                             dy / 2);
 
-                    g2.drawImage(frontBuffer, 0, 0, (int)(640 * scalex), (int)(480 * scaley), null);
+                    g2.drawImage(frontBuffer, 0, 0, (int)(logicalW * scalex), (int)(logicalH * scaley), null);
                     g2.setTransform(save0);
                     if (label != null && config.subtitles) {
                         paintLabel(g2, 0, 0, getInnerWidth(), getInnerHeight());
