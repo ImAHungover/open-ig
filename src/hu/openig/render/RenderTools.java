@@ -617,6 +617,16 @@ public final class RenderTools {
         }
     }
     /**
+     * Draw an image at its original 1x size, whatever the resolution of its HD override.
+     * @param g2 the graphics context
+     * @param img the image to draw
+     * @param x logical x coordinate
+     * @param y logical y coordinate
+     */
+    public static void drawImageLogical(Graphics2D g2, BufferedImage img, int x, int y) {
+        drawImageFitted(g2, img, x, y, logicalWidth(img), logicalHeight(img));
+    }
+    /**
      * Draw a widescreen (16:9) outpainted backdrop edge-to-edge aligned with a centered 4:3 safe-zone rect,
      * falling back to standard fitted drawing inside {@code base} for 4:3 assets.
      * @param g2 the graphics context (already transformed or in logical coords)

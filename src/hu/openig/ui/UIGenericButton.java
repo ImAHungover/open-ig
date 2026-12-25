@@ -135,8 +135,8 @@ public class UIGenericButton extends UIComponent {
             normal.paintTo(g2, 0, 0, width, height, false, text);
         }
         if (icon != null) {
-            int iw = icon.getWidth();
-            int ih = icon.getHeight();
+            int iw = RenderTools.logicalWidth(icon);
+            int ih = RenderTools.logicalHeight(icon);
             if (fitIcon) {
                 int margin = 3;
                 int wm = width - margin * 2;
@@ -151,7 +151,7 @@ public class UIGenericButton extends UIComponent {
                 g2.drawImage(icon, centerX, centerY, (int)(iw * aspect), (int)(ih * aspect), null);
                 g2.setRenderingHints(rh);
             } else {
-                g2.drawImage(icon, (width - iw) / 2, (height - ih) / 2, null);
+                RenderTools.drawImageLogical(g2, icon, (width - iw) / 2, (height - ih) / 2);
             }
         }
         g2.setFont(f1);

@@ -2654,7 +2654,7 @@ public class World implements ModelLookup {
     static int calculateTrimmedImageRectangleWidth(BufferedImage image) {
             int w = image.getWidth();
             int tx = findTrimmedX(image);
-            return w - 2 * tx;
+            return (w - 2 * tx) * RenderTools.logicalWidth(image) / w;
     }
 
     /**
@@ -2665,7 +2665,7 @@ public class World implements ModelLookup {
     int calculateTrimmedImageRectangleHeight(BufferedImage image) {
         int h = image.getHeight();
         int ty = findTrimmedY(image);
-        return h - 2 * ty;
+        return (h - 2 * ty) * RenderTools.logicalHeight(image) / h;
     }
 
     static int findTrimmedX(BufferedImage image) {
@@ -3362,7 +3362,7 @@ public class World implements ModelLookup {
             GalaxyGenerator gg = new GalaxyGenerator();
             gg.setSeed(skirmishDefinition.galaxyRandomSeed);
             gg.setPlanetCount(count);
-            gg.setSize(this.galaxyModel.map.getWidth(), this.galaxyModel.map.getHeight());
+            gg.setSize(RenderTools.logicalWidth(this.galaxyModel.map), RenderTools.logicalHeight(this.galaxyModel.map));
             gg.setMinDensity(MIN_PLANET_DENSITY);
             gg.setSingleNames(this.galaxyModel.singleNames);
             gg.setMultiNames(this.galaxyModel.multiNames);
@@ -3603,8 +3603,8 @@ public class World implements ModelLookup {
         }
         ModelUtils.shuffle(zoneIndex);
 
-        double gw = galaxyModel.map.getWidth();
-        double gh = galaxyModel.map.getHeight();
+        double gw = RenderTools.logicalWidth(galaxyModel.map);
+        double gh = RenderTools.logicalHeight(galaxyModel.map);
         Rectangle2D.Double rect = new Rectangle2D.Double();
         int zi = 0;
 

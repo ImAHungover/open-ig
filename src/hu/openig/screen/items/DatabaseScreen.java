@@ -999,8 +999,8 @@ public class DatabaseScreen extends ScreenBase {
                 x1 = x0 + 4 + 8;
                 y1 = y0 + 2 + 8;
                 BufferedImage m = commons.database().shipMap[world().level - 1];
-                w1 = Math.min(m.getWidth(), 320);
-                h1 = Math.min(m.getHeight(), 240);
+                w1 = Math.min(RenderTools.logicalWidth(m), 320);
+                h1 = Math.min(RenderTools.logicalHeight(m), 240);
 
                 x2 = x1 + w1 * (mapPhaseCount - mapPhaseIndex) / mapPhaseCount / 2;
 

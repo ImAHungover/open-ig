@@ -1017,7 +1017,7 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
          * @return the gun or null if empty
          */
         GroundwarGun gunAt(int mx, int my) {
-            Rectangle sel = new Rectangle(0, 0, commons.colony().selectionBoxLight.getWidth(), commons.colony().selectionBoxLight.getHeight());
+            Rectangle sel = new Rectangle(0, 0, RenderTools.logicalWidth(commons.colony().selectionBoxLight), RenderTools.logicalHeight(commons.colony().selectionBoxLight));
             for (GroundwarGun g : guns) {
                 Rectangle r = gunRectangle(g);
                 Rectangle drawRect = new Rectangle((int)(r.x + (r.width - sel.getWidth()) / 2) + offsetX,
@@ -1434,7 +1434,7 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
 
                                 int x = x0 + Tile.toScreenX(i, j);
                                 int y = y0 + Tile.toScreenY(i, j);
-                                g2.drawImage(img, x, y, null);
+                                RenderTools.drawImageLogical(g2, img, x, y);
                             }
                         }
                     }
@@ -1584,9 +1584,9 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
                 BufferedImage img = commons.colony().smallInfoPanel;
                 int x = buildingsPanel.x;
                 int y = buildingsPanel.y;
-                int w = img.getWidth();
-                int h = img.getHeight();
-                g2.drawImage(img, x, y, null);
+                int w = RenderTools.logicalWidth(img);
+                int h = RenderTools.logicalHeight(img);
+                RenderTools.drawImageLogical(g2, img, x, y);
 
                 String s = unitsToPlace.size() + " / " + (unitsToPlace.size() + units.size());
                 int sx = x + (w - commons.text().getTextWidth(7, s)) / 2;
@@ -1595,10 +1595,10 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
                 GroundwarUnit u = unitsToPlace.getFirst();
 
                 BufferedImage ui = u.staticImage();
-                int ux = x + (w - ui.getWidth()) / 2;
+                int ux = x + (w - RenderTools.logicalWidth(ui)) / 2;
                 int uy = y + 24;
 
-                g2.drawImage(ui, ux, uy, null);
+                RenderTools.drawImageLogical(g2, ui, ux, uy);
 
                 s = u.item.type.name;
                 sx = x + (w - commons.text().getTextWidth(7, s)) / 2;
@@ -1615,13 +1615,13 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
 
                 // compensate rectangle to have only the trimmed image
                 BufferedImage bi = u.get();
-                int tx = (u.model.width - bi.getWidth()) / 2;
-                int ty = (u.model.height - bi.getHeight()) / 2;
+                int tx = (u.model.width - RenderTools.logicalWidth(bi)) / 2;
+                int ty = (u.model.height - RenderTools.logicalHeight(bi)) / 2;
 
                 ur.x += tx;
                 ur.y += ty;
-                ur.width = bi.getWidth();
-                ur.height = bi.getHeight();
+                ur.width = RenderTools.logicalWidth(bi);
+                ur.height = RenderTools.logicalHeight(bi);
 
                 for (Building b : surface().buildings.iterable()) {
                     if (u.y <= b.location.y - b.tileset.normal.height || u.x < b.location.x) {
@@ -1692,9 +1692,9 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
                 commons.text().paintTo(g2, nx, ny, nameSize, 0xD4FC84, b.type.name);
 
                 // paint upgrade level indicator
-                int uw = b.upgradeLevel * commons.colony().upgrade.getWidth();
+                int uw = b.upgradeLevel * RenderTools.logicalWidth(commons.colony().upgrade);
                 int ux = r.x + (r.width - uw) / 2;
-                int uy = r.y + h - commons.colony().upgrade.getHeight() - 4;
+                int uy = r.y + h - RenderTools.logicalHeight(commons.colony().upgrade) - 4;
 
                 String buildingHealth = null;
                 int color1 = 0xFF8080FF;
@@ -1847,13 +1847,13 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
                 }
                 if (u.selected) {
                     Point p = unitPosition(u);
-                    g2.drawImage(selBox, p.x, p.y, null);
+                    RenderTools.drawImageLogical(g2, selBox, p.x, p.y);
                 }
             }
             for (GroundwarGun g : guns) {
                 if (g.selected) {
                     Rectangle r = gunRectangle(g);
-                    g2.drawImage(selBox, r.x + (r.width - selBox.getWidth()) / 2, r.y + (r.height - selBox.getHeight()) / 2, null);
+                    RenderTools.drawImageLogical(g2, selBox, r.x + (r.width - RenderTools.logicalWidth(selBox)) / 2, r.y + (r.height - RenderTools.logicalHeight(selBox)) / 2);
                 }
             }
         }
@@ -1900,7 +1900,7 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
                         int yref = y0 + Tile.toScreenY(cell.a, cell.b) + cell.yCompensation;
                         if (isPaved && !isBuilding) {
                             int yp = y0 + Tile.toScreenY(loc1.x, loc1.y);
-                            surfaceGraphics.drawImage(areaPaved, x, yp, null);
+                            RenderTools.drawImageLogical(surfaceGraphics, areaPaved, x, yp);
                         } else {
                             if (cell.image != null) {
                                 RenderTools.drawImageFitted(surfaceGraphics, cell.image, x, yref, cell.logicalWidth, cell.logicalHeight);
@@ -1951,7 +1951,7 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
                             if (renderingWindow.intersects(x * scale + offsetX, yref * scale + offsetY, 57 * scale, se.tile.imageHeight * scale)) {
                                 if (isPaved && !isBuilding) {
                                     int yp = y0 + Tile.toScreenY(loc1.x, loc1.y);
-                                    g2.drawImage(areaPaved, x, yp, null);
+                                    RenderTools.drawImageLogical(g2, areaPaved, x, yp);
                                 } else {
                                     if (cell.image != null) {
                                         RenderTools.drawImageFitted(g2, cell.image, x, yref, cell.logicalWidth, cell.logicalHeight);
@@ -1996,7 +1996,7 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
                             for (int j = 0; j < loc.tile.height; j++) {
                                 int xp = x0 + Tile.toScreenX(loc.location.x + i, loc.location.y - j);
                                 int yp = y0 + Tile.toScreenY(loc.location.x + i, loc.location.y - j);
-                                g2.drawImage(areaPavedGhost, xp, yp, null);
+                                RenderTools.drawImageLogical(g2, areaPavedGhost, xp, yp);
                             }
                         }
                     }
@@ -2362,7 +2362,7 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
                         int yRef = Tile.toRadarY(cell.a, cell.b) + cell.yCompensation;
                         if (surface.surfaceCells.hasPavement(loc1) && !surface.surfaceCells.hasBuilding(loc1)) {
                             int yp = Tile.toRadarY(loc1.x, loc1.y);
-                            surfaceGraphics.drawImage(areaPaved, x, yp, null);
+                            RenderTools.drawImageLogical(surfaceGraphics, areaPaved, x, yp);
                         } else {
                             if (cell.image != null) {
                                 RenderTools.drawImageFitted(surfaceGraphics, cell.image, x, yRef, cell.logicalWidth, cell.logicalHeight);
@@ -4681,13 +4681,12 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
         int yLowerRight = yLowerLeft;
         //check the bottom line
         boolean possibleCollision = false;
-        int buildingImagePointYIndex = (yLowerRight - tr.y) * t.imageWidth;
         for (int dx = 0; dx <= is.width / 2; dx += 4) {
-            if ((t.image[buildingImagePointYIndex + xLowerLeft + dx - tr.x] & 0xFF000000) != 0) {
+            if (t.isOpaque(xLowerLeft + dx - tr.x, yLowerRight - tr.y)) {
                 possibleCollision = true;
                 break;
             }
-            if ((t.image[buildingImagePointYIndex + xLowerRight - dx - tr.x] & 0xFF000000) != 0) {
+            if (t.isOpaque(xLowerRight - dx - tr.x, yLowerRight - tr.y)) {
                 possibleCollision = true;
                 break;
             }
@@ -4697,12 +4696,11 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
             int buildingImagePointXIndexLeft = xLowerLeft - tr.x;
             int buildingImagePointXIndexRight = xLowerRight - tr.x;
             for (int dy = 0; dy <= is.height; dy += 4) {
-                buildingImagePointYIndex = (is.y - tr.y + dy) * t.imageWidth;
-                if ((t.image[buildingImagePointYIndex + buildingImagePointXIndexLeft] & 0xFF000000) != 0) {
+                if (t.isOpaque(buildingImagePointXIndexLeft, is.y - tr.y + dy)) {
                     possibleCollision = true;
                     break;
                 }
-                if ((t.image[buildingImagePointYIndex + buildingImagePointXIndexRight] & 0xFF000000) != 0) {
+                if (t.isOpaque(buildingImagePointXIndexRight, is.y - tr.y + dy)) {
                     possibleCollision = true;
                     break;
                 }
@@ -4714,10 +4712,9 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
 
         for (int y = is.y; y < is.y + is.height; y++) {
             for (int x = is.x; x < is.x + is.width; x++) {
-                int urgb = bi.getRGB(x - ur.x, y - ur.y);
-                if ((urgb & 0xFF000000) != 0) {
-                    int trgb = t.image[(y - tr.y) * t.imageWidth + (x - tr.x)];
-                    if ((trgb & 0xFF000000) != 0) {
+                int urgb = bi.getRGB((x - ur.x) * bi.getWidth() / ur.width, (y - ur.y) * bi.getHeight() / ur.height);
+                if ((urgb >>> 24) >= 128) {
+                    if (t.isOpaque(x - tr.x, y - tr.y)) {
                         result.setRGB(x - is.x, y - is.y, 0xFFFF0000);
                         wasCollision = true;
                     }
@@ -4928,10 +4925,10 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
         int py = (y0 + Tile.toScreenY(g.rx, g.ry));
         BufferedImage img = g.get();
 
-        int ux = px + (54 - img.getWidth()) / 2 + g.model.px;
-        int uy = py + (28 - img.getHeight()) / 2 + g.model.py;
+        int ux = px + (54 - RenderTools.logicalWidth(img)) / 2 + g.model.px;
+        int uy = py + (28 - RenderTools.logicalHeight(img)) / 2 + g.model.py;
 
-        return new Rectangle(ux, uy, img.getWidth(), img.getHeight());
+        return new Rectangle(ux, uy, RenderTools.logicalWidth(img), RenderTools.logicalHeight(img));
     }
 
     /**
@@ -6928,8 +6925,8 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
         /** Construct the tank panel. */
         TankPanel() {
             background = commons.colony().tankPanel;
-            width = background.getWidth();
-            height = background.getHeight() + 22;
+            width = RenderTools.logicalWidth(background);
+            height = RenderTools.logicalHeight(background) + 22;
 
             for (int i = -1; i < 10; i++) {
                 final int j = i;
@@ -6988,7 +6985,7 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
             g2.drawRect(-1, -1, width + moveUnit.width + 4, h0 + 2);
             g2.setStroke(saves);
 
-            g2.drawImage(background, 0, 0, null);
+            RenderTools.drawImageLogical(g2, background, 0, 0);
             GroundwarUnit u = null;
             int count = 0;
             double sumHp = 0;
@@ -7013,8 +7010,8 @@ public class PlanetScreen extends ScreenBase implements GroundwarWorld {
                     n += " x " + count;
                 }
                 BufferedImage img = u.model.normalStaticImage();
-                int iw = (width - img.getWidth()) / 2;
-                g2.drawImage(img, iw, 25, null);
+                int iw = (width - RenderTools.logicalWidth(img)) / 2;
+                RenderTools.drawImageLogical(g2, img, iw, 25);
 
                 double dmg = u.damage();
                 commons.text().paintTo(g2, 10, h0 - 25, 7, u.owner.color,

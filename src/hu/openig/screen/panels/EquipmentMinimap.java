@@ -57,7 +57,7 @@ public class EquipmentMinimap extends UIComponent {
         Shape save0 = g2.getClip();
         g2.clipRect(0, 0, width, height);
         BufferedImage map = commons.world().galaxyModel.map;
-        mapRect.setSize((int)(map.getWidth() * zoom), (int)(map.getHeight() * zoom));
+        mapRect.setSize((int)(RenderTools.logicalWidth(map) * zoom), (int)(RenderTools.logicalHeight(map) * zoom));
         g2.translate(-mapRect.x, -mapRect.y);
         g2.drawImage(map, 0, 0, mapRect.width, mapRect.height, null);
         RenderTools.paintGrid(g2, new Rectangle(0, 0, mapRect.width, mapRect.height), commons.starmap().gridColor, commons.text());
@@ -106,7 +106,7 @@ public class EquipmentMinimap extends UIComponent {
                 } else {
                     g2.setColor(Color.LIGHT_GRAY);
                 }
-                g2.drawRect(cx - f.owner.fleetIcon.getWidth() / 2 - 1, cy - f.owner.fleetIcon.getHeight() / 2 - 1, f.owner.fleetIcon.getWidth() + 2, f.owner.fleetIcon.getHeight() + 2);
+                g2.drawRect(cx - fw / 2 - 1, cy - fh / 2 - 1, fw + 2, fh + 2);
             }
         }
 
@@ -156,7 +156,7 @@ public class EquipmentMinimap extends UIComponent {
      */
     public void moveTo(double x, double y) {
         BufferedImage map = commons.world().galaxyModel.map;
-        mapRect.setSize((int)(map.getWidth() * zoom), (int)(map.getHeight() * zoom));
+        mapRect.setSize((int)(RenderTools.logicalWidth(map) * zoom), (int)(RenderTools.logicalHeight(map) * zoom));
         mapRect.x = (int)Math.max(0, Math.min(x * zoom - width / 2d, mapRect.width - width));
         mapRect.y = (int)Math.max(0, Math.min(y * zoom - height / 2d, mapRect.height - height));
     }
@@ -170,8 +170,8 @@ public class EquipmentMinimap extends UIComponent {
         for (Fleet f : commons.world().player.fleets.keySet()) {
             int cx = (int)(f.x * zoom) - mapRect.x;
             int cy = (int)(f.y * zoom) - mapRect.y;
-            int w = f.owner.fleetIcon.getWidth();
-            int h = f.owner.fleetIcon.getHeight();
+            int w = RenderTools.logicalWidth(f.owner.fleetIcon);
+            int h = RenderTools.logicalHeight(f.owner.fleetIcon);
             if (cx - w / 2 - 1 <= x && x <= cx + w / 2 + 1 && cy - h / 2 - 1 <= y && y <= cy + h / 2 + 1) {
                 commons.playSound(SoundTarget.BUTTON, SoundType.CLICK_HIGH_2, null);
                 commons.world().player.currentFleet = f;

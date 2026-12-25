@@ -159,8 +159,8 @@ public class CreditsScreen extends ScreenBase {
                         img = rl.getImage(e.content);
                         imageCache.put(e.content, img);
                     }
-                    g2.drawImage(img, (width - img.getWidth()) / 2, y, null);
-                    y += 10 + img.getHeight();
+                    RenderTools.drawImageLogical(g2, img, (width - RenderTools.logicalWidth(img)) / 2, y);
+                    y += 10 + RenderTools.logicalHeight(img);
                     break;
                 default:
                     y += 20;

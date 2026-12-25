@@ -76,7 +76,7 @@ public class TraitScreen extends ScreenBase {
         traitsLabel.location(base.x + 10, base.y + 10);
         scroll.location(base.x + 10, base.y + traitsLabel.y + traitsLabel.height + 10);
         scroll.width = base.width - 20;
-        traitsList.width = scroll.width - commons.database().arrowUp[0].getWidth() - 10;
+        traitsList.width = scroll.width - RenderTools.logicalWidth(commons.database().arrowUp[0]) - 10;
         pointsLabel.location(base.x + 10, base.y + base.height - 70);
 
         pointsValue.location(base.x + base.width - 10 - base.width / 2, pointsLabel.y);

@@ -8,6 +8,7 @@
 
 package hu.openig.model;
 
+import hu.openig.render.RenderTools;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
@@ -40,8 +41,8 @@ public abstract class SpacewarObject {
      * @return true if intersects
      */
     public boolean intersects(double x, double y, double width, double height) {
-        int w = get().getWidth();
-        int h = get().getHeight();
+        int w = RenderTools.logicalWidth(get());
+        int h = RenderTools.logicalHeight(get());
 
         double x0 = this.x - (w / 2d);
         double x1 = x0 + w - 1;
@@ -56,8 +57,8 @@ public abstract class SpacewarObject {
      * @return true if intersect
      */
     public boolean intersects(SpacewarObject other) {
-        int w = other.get().getWidth();
-        int h = other.get().getHeight();
+        int w = RenderTools.logicalWidth(other.get());
+        int h = RenderTools.logicalHeight(other.get());
         return intersects(other.x - (w / 2d), other.y - (h / 2d), w , h);
     }
     /** The object angle in an X-Y screen directed coordinate system. */
@@ -71,8 +72,8 @@ public abstract class SpacewarObject {
      * @return true if within
      */
     public boolean within(double rx, double ry, double width, double height) {
-        int w = get().getWidth();
-        int h = get().getHeight();
+        int w = RenderTools.logicalWidth(get());
+        int h = RenderTools.logicalHeight(get());
         return (rx <= x - w / 2d && x - w / 2d + w < rx + width)
                 && (ry <= y - h / 2d && y - h / 2d + h < ry + height);
     }
@@ -91,8 +92,8 @@ public abstract class SpacewarObject {
      * @return true if within
      */
     public boolean contains(double px, double py) {
-        int w = get().getWidth();
-        int h = get().getHeight();
+        int w = RenderTools.logicalWidth(get());
+        int h = RenderTools.logicalHeight(get());
         return x - w / 2d <= px && x - w / 2d + w > px
                 && y - h / 2d <= py && y - h / 2d + h > py;
     }

@@ -362,7 +362,10 @@ public class AI implements AIManager {
                 for (String xys : coords.split("\\s+")) {
                     String[] xy = xys.split(";");
                     Location loc = Location.of(Integer.parseInt(xy[0]), Integer.parseInt(xy[1]));
-                    exploration.map.add(loc);
+                    // saves made while the map was counted at twice its size contain cells outside the galaxy
+                    if (loc.x < exploration.columns && loc.y < exploration.rows) {
+                        exploration.map.add(loc);
+                    }
                 }
             }
         }

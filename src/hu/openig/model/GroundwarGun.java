@@ -8,6 +8,7 @@
 
 package hu.openig.model;
 
+import hu.openig.render.RenderTools;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.geom.Point2D;
@@ -85,10 +86,10 @@ public class GroundwarGun extends GroundwarObject implements Owned {
         int py = (Tile.toScreenY(rx, ry));
         BufferedImage img = get();
 
-        int ux = px + (54 - img.getWidth()) / 2 + model.px;
-        int uy = py + (28 - img.getHeight()) / 2 + model.py;
+        int ux = px + (54 - RenderTools.logicalWidth(img)) / 2 + model.px;
+        int uy = py + (28 - RenderTools.logicalHeight(img)) / 2 + model.py;
 
-        return new Rectangle(ux, uy, img.getWidth(), img.getHeight());
+        return new Rectangle(ux, uy, RenderTools.logicalWidth(img), RenderTools.logicalHeight(img));
     }
     /**
      * Returns the center screen coordinates of this gun (no screen offset).
@@ -99,9 +100,9 @@ public class GroundwarGun extends GroundwarObject implements Owned {
         int py = (Tile.toScreenY(rx, ry));
         BufferedImage img = get();
 
-        int ux = px + (54 - img.getWidth()) / 2 + model.px;
-        int uy = py + (28 - img.getHeight()) / 2 + model.py;
+        int ux = px + (54 - RenderTools.logicalWidth(img)) / 2 + model.px;
+        int uy = py + (28 - RenderTools.logicalHeight(img)) / 2 + model.py;
 
-        return new Point(ux + img.getWidth() / 2, uy + img.getHeight() / 2);
+        return new Point(ux + RenderTools.logicalWidth(img) / 2, uy + RenderTools.logicalHeight(img) / 2);
     }
 }

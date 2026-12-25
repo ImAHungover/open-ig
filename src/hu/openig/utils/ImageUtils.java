@@ -85,6 +85,7 @@ public final class ImageUtils {
         }
         BufferedImage result = new BufferedImage(img.getWidth(), img.getHeight(), BufferedImage.TYPE_INT_ARGB);
         result.setRGB(0, 0, img.getWidth(), img.getHeight(), pixels, 0, img.getWidth());
+        propagateLogicalSize(img, result);
         return result;
     }
     /**
@@ -105,6 +106,7 @@ public final class ImageUtils {
         }
         BufferedImage result = new BufferedImage(img.getWidth(), img.getHeight(), BufferedImage.TYPE_INT_ARGB);
         result.setRGB(0, 0, img.getWidth(), img.getHeight(), pixels, 0, img.getWidth());
+        propagateLogicalSize(img, result);
         return result;
     }
     /**
@@ -122,6 +124,7 @@ public final class ImageUtils {
         }
         BufferedImage result = new BufferedImage(img.getWidth(), img.getHeight(), BufferedImage.TYPE_INT_ARGB);
         result.setRGB(0, 0, img.getWidth(), img.getHeight(), pixels, 0, img.getWidth());
+        propagateLogicalSize(img, result);
         return result;
     }
     /**

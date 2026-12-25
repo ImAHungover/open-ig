@@ -1976,8 +1976,8 @@ public class InfoScreen extends ScreenBase {
                 if (knowledge(p, PlanetKnowledge.VISIBLE) < 0) {
                     continue;
                 }
-                int x0 = (p.x * width / commons.starmap().background.getWidth());
-                int y0 = (p.y * height / commons.starmap().background.getHeight());
+                int x0 = (p.x * width / RenderTools.logicalWidth(commons.starmap().background));
+                int y0 = (p.y * height / RenderTools.logicalHeight(commons.starmap().background));
                 if (p.owner != null && knowledge(p, PlanetKnowledge.OWNER) >= 0) {
                     g2.setColor(p.owner.awtColor());
                 } else {
@@ -1994,14 +1994,16 @@ public class InfoScreen extends ScreenBase {
             if (displayFleets) {
                 for (Fleet f : player().fleets.keySet()) {
                     if (knowledge(f, FleetKnowledge.VISIBLE) >= 0) {
-                        int x0 = (int)(f.x * width / commons.starmap().background.getWidth());
-                        int y0 = (int)(f.y * height / commons.starmap().background.getHeight());
-                        int x1 = x0 - f.owner.fleetIcon.getWidth() / 2;
-                        int y1 = y0 - f.owner.fleetIcon.getHeight() / 2;
-                        g2.drawImage(f.owner.fleetIcon, x1, y1, null);
+                        int x0 = (int)(f.x * width / RenderTools.logicalWidth(commons.starmap().background));
+                        int y0 = (int)(f.y * height / RenderTools.logicalHeight(commons.starmap().background));
+                        int fw = RenderTools.logicalWidth(f.owner.fleetIcon);
+                        int fh = RenderTools.logicalHeight(f.owner.fleetIcon);
+                        int x1 = x0 - fw / 2;
+                        int y1 = y0 - fh / 2;
+                        RenderTools.drawImageFitted(g2, f.owner.fleetIcon, x1, y1, fw, fh);
                         if (f == fleet()) {
                             g2.setColor(f.owner.awtColor());
-                            g2.drawRect(x1 - 2, y1 - 2, f.owner.fleetIcon.getWidth() + 4, f.owner.fleetIcon.getHeight() + 4);
+                            g2.drawRect(x1 - 2, y1 - 2, fw + 4, fh + 4);
                         }
                     }
                 }
@@ -2020,8 +2022,8 @@ public class InfoScreen extends ScreenBase {
                 if (knowledge(p, PlanetKnowledge.VISIBLE) < 0) {
                     continue;
                 }
-                int x0 = (p.x * width / commons.starmap().background.getWidth());
-                int y0 = (p.y * height / commons.starmap().background.getHeight());
+                int x0 = (p.x * width / RenderTools.logicalWidth(commons.starmap().background));
+                int y0 = (p.y * height / RenderTools.logicalHeight(commons.starmap().background));
 
                 if (x >= x0 - 2 && x <= x0 + 2 && y >= y0 - 2 && y <= y0 + 2) {
                     return p;
@@ -2040,10 +2042,10 @@ public class InfoScreen extends ScreenBase {
         public Fleet getFleetAt(int x, int y) {
             for (Fleet f : player().fleets.keySet()) {
                 if (knowledge(f, FleetKnowledge.VISIBLE) >= 0) {
-                    int x0 = (int)(f.x * width / commons.starmap().background.getWidth());
-                    int y0 = (int)(f.y * height / commons.starmap().background.getHeight());
-                    int w = f.owner.fleetIcon.getWidth();
-                    int h = f.owner.fleetIcon.getHeight();
+                    int x0 = (int)(f.x * width / RenderTools.logicalWidth(commons.starmap().background));
+                    int y0 = (int)(f.y * height / RenderTools.logicalHeight(commons.starmap().background));
+                    int w = RenderTools.logicalWidth(f.owner.fleetIcon);
+                    int h = RenderTools.logicalHeight(f.owner.fleetIcon);
                     int x1 = x0 - w / 2;
                     int y1 = y0 - h / 2;
 
@@ -4039,96 +4041,96 @@ public class InfoScreen extends ScreenBase {
                             int j = 0;
 
                             if (ps.hasProblem(PlanetProblems.HOUSING)) {
-                                g2.drawImage(commons.common().houseIcon, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().houseIcon, probLeft + j * 11, y + 2);
                                 j++;
                             } else
                             if (ps.hasWarning(PlanetProblems.HOUSING)) {
-                                g2.drawImage(commons.common().houseIconDark, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().houseIconDark, probLeft + j * 11, y + 2);
                                 j++;
                             }
 
                             if (ps.hasProblem(PlanetProblems.ENERGY)) {
-                                g2.drawImage(commons.common().energyIcon, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().energyIcon, probLeft + j * 11, y + 2);
                                 j++;
                             } else
                             if (ps.hasWarning(PlanetProblems.ENERGY)) {
-                                g2.drawImage(commons.common().energyIconDark, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().energyIconDark, probLeft + j * 11, y + 2);
                                 j++;
                             }
 
                             if (ps.hasProblem(PlanetProblems.WORKFORCE)) {
-                                g2.drawImage(commons.common().workerIcon, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().workerIcon, probLeft + j * 11, y + 2);
                                 j++;
                             } else
                             if (ps.hasWarning(PlanetProblems.WORKFORCE)) {
-                                g2.drawImage(commons.common().workerIconDark, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().workerIconDark, probLeft + j * 11, y + 2);
                                 j++;
                             }
 
                             if (ps.hasProblem(PlanetProblems.FOOD)) {
-                                g2.drawImage(commons.common().foodIcon, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().foodIcon, probLeft + j * 11, y + 2);
                                 j++;
                             } else
                             if (ps.hasWarning(PlanetProblems.FOOD)) {
-                                g2.drawImage(commons.common().foodIconDark, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().foodIconDark, probLeft + j * 11, y + 2);
                                 j++;
                             }
 
                             if (ps.hasProblem(PlanetProblems.HOSPITAL)) {
-                                g2.drawImage(commons.common().hospitalIcon, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().hospitalIcon, probLeft + j * 11, y + 2);
                                 j++;
                             } else
                             if (ps.hasWarning(PlanetProblems.HOSPITAL)) {
-                                g2.drawImage(commons.common().hospitalIconDark, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().hospitalIconDark, probLeft + j * 11, y + 2);
                                 j++;
                             }
 
                             if (ps.hasProblem(PlanetProblems.VIRUS)) {
-                                g2.drawImage(commons.common().virusIcon, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().virusIcon, probLeft + j * 11, y + 2);
                                 j++;
                             } else
                             if (ps.hasWarning(PlanetProblems.VIRUS)) {
-                                g2.drawImage(commons.common().virusIconDark, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().virusIconDark, probLeft + j * 11, y + 2);
                                 j++;
                             }
 
                             if (ps.hasProblem(PlanetProblems.STADIUM)) {
-                                g2.drawImage(commons.common().stadiumIcon, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().stadiumIcon, probLeft + j * 11, y + 2);
                                 j++;
                             } else
                             if (ps.hasWarning(PlanetProblems.STADIUM)) {
-                                g2.drawImage(commons.common().stadiumIconDark, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().stadiumIconDark, probLeft + j * 11, y + 2);
                                 j++;
                             }
 
                             if (ps.hasProblem(PlanetProblems.REPAIR)) {
-                                g2.drawImage(commons.common().repairIcon, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().repairIcon, probLeft + j * 11, y + 2);
                                 j++;
                             } else
                             if (ps.hasWarning(PlanetProblems.REPAIR)) {
-                                g2.drawImage(commons.common().repairIconDark, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().repairIconDark, probLeft + j * 11, y + 2);
                                 j++;
                             }
 
                             if (ps.hasProblem(PlanetProblems.COLONY_HUB)) {
-                                g2.drawImage(commons.common().colonyHubIcon, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().colonyHubIcon, probLeft + j * 11, y + 2);
                                 j++;
                             } else
                             if (ps.hasWarning(PlanetProblems.COLONY_HUB)) {
-                                g2.drawImage(commons.common().colonyHubIconDark, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().colonyHubIconDark, probLeft + j * 11, y + 2);
                                 j++;
                             }
 
                             if (ps.hasProblem(PlanetProblems.POLICE)) {
-                                g2.drawImage(commons.common().policeIcon, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().policeIcon, probLeft + j * 11, y + 2);
                                 j++;
                             } else
                             if (ps.hasWarning(PlanetProblems.POLICE)) {
-                                g2.drawImage(commons.common().policeIconDark, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().policeIconDark, probLeft + j * 11, y + 2);
                                 j++;
                             }
                             if (ps.hasProblem(PlanetProblems.FIRE_BRIGADE)) {
-                                g2.drawImage(commons.common().fireBrigadeIcon, probLeft + j * 11, y + 2, null);
+                                RenderTools.drawImageLogical(g2, commons.common().fireBrigadeIcon, probLeft + j * 11, y + 2);
                             }
                         }
                         }
@@ -4185,9 +4187,9 @@ public class InfoScreen extends ScreenBase {
                 int errorColor = 0xFFFF8080;
                 if (b.upgradeLevel > 0) {
                     for (int j = 0; j < b.upgradeLevel; j++) {
-                        g2.drawImage(commons.colony().upgrade, probLeft + j * commons.colony().upgrade.getWidth(), y - 3, null);
+                        RenderTools.drawImageLogical(g2, commons.colony().upgrade, probLeft + j * RenderTools.logicalWidth(commons.colony().upgrade), y - 3);
                     }
-                    w = commons.colony().upgrade.getWidth() * b.upgradeLevel;
+                    w = RenderTools.logicalWidth(commons.colony().upgrade) * b.upgradeLevel;
                 } else {
                     String s = get("info.building_present");
                     commons.text().paintTo(g2, probLeft, y + 1, 10, b.isOperational() ? TextRenderer.GREEN : errorColor, s);

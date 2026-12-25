@@ -526,7 +526,7 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
             }
             break;
         case DOWN:
-            if (e.x < commons.spacewar().commands.getWidth()
+            if (e.x < RenderTools.logicalWidth(commons.spacewar().commands)
 
                     && e.y < RenderTools.logicalHeight(commons.spacewar().commands) + 20 + RenderTools.logicalHeight(commons.spacewar().frameTopLeft)) {
                 for (ThreePhaseButton btn : mainCommands) {
@@ -1378,10 +1378,10 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
             double shieldValue = placeShields(nearbyPlanet, isAlien);
             placeProjectors(nearbyPlanet, isAlien, shieldValue);
 
-            int planetWidth = (int)Math.ceil(nearbyPlanet.type.spacewar.getWidth() * ((float)gridSizeX) / space.width);
+            int planetWidth = (int)Math.ceil(RenderTools.logicalWidth(nearbyPlanet.type.spacewar) * ((float)gridSizeX) / space.width);
 //            int planetHeight = 506;
 //            int defenseWidth = Math.max(maxWidth(shields()), maxWidth(projectors()));
-            centerStructures(space.width - (int)(nearbyPlanet.type.spacewar.getWidth() / 2.5), U.concat(shields(), projectors()), false);
+            centerStructures(space.width - (int)(RenderTools.logicalWidth(nearbyPlanet.type.spacewar) / 2.5), U.concat(shields(), projectors()), false);
             maxRightPlacement -= planetWidth;
 
             // place and align stations
@@ -1392,7 +1392,7 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
             if (stationWidth == 0 && battle.showLanding) {
                 int idx = (int)((animationTimer / 2) % commons.spacewar().landingZone.length);
                 BufferedImage limg = commons.spacewar().landingZone[idx];
-                maxRightPlacement -= (int)Math.ceil(limg.getWidth() * ((float)gridSizeX) / space.width);
+                maxRightPlacement -= (int)Math.ceil(RenderTools.logicalWidth(limg) * ((float)gridSizeX) / space.width);
             }
 
             // add fighters of the planet
@@ -1756,8 +1756,8 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
         int maxHeight = 0;
         // determine number of slots
         for (SpacewarStructure e : items) {
-            maxWidth = Math.max(maxWidth, e.get().getWidth());
-            maxHeight += e.get().getWidth();
+            maxWidth = Math.max(maxWidth, RenderTools.logicalWidth(e.get()));
+            maxHeight += RenderTools.logicalWidth(e.get());
         }
 
         LinkedList<SpacewarStructure> ships = new LinkedList<>(items);
@@ -1766,7 +1766,7 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
         while (!ships.isEmpty()) {
             SpacewarStructure sws = ships.removeFirst();
             if (sws.count > 1) {
-                if (maxHeight + sws.get().getHeight() <= space.height) {
+                if (maxHeight + RenderTools.logicalHeight(sws.get()) <= space.height) {
                     int sum = sws.count;
                     SpacewarStructure sws2 = sws.copy();
                     sws.count = sum / 2;
@@ -1774,7 +1774,7 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
                     ships.addLast(sws);
                     ships.addLast(sws2);
                     evenCounts(ships, sws.item);
-                    maxHeight += sws.get().getHeight();
+                    maxHeight += RenderTools.logicalHeight(sws.get());
                 } else {
                     group.add(sws);
                     break;
@@ -1839,14 +1839,14 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
 
         // put ships into rows
         for (SpacewarStructure sws : ships) {
-            if (y + sws.get().getHeight() >= space.height || rowIndex < 0) {
+            if (y + RenderTools.logicalHeight(sws.get()) >= space.height || rowIndex < 0) {
                 rowIndex++;
                 currentRow = new ArrayList<>();
                 rows.add(currentRow);
                 y = 0;
             }
             currentRow.add(sws);
-            y += sws.get().getHeight();
+            y += RenderTools.logicalHeight(sws.get());
         }
 
         int maxWidth = 0;
@@ -2009,8 +2009,8 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
             Planet nearbyPlanet = battle.getPlanet();
 
             BufferedImage pimg = nearbyPlanet.type.spacewar;
-            int pw = pimg.getWidth();
-            int ph = pimg.getHeight();
+            int pw = RenderTools.logicalWidth(pimg);
+            int ph = RenderTools.logicalHeight(pimg);
             g2.drawImage(pimg, space.width - pw, -ph / 3, pw, 3 * ph / 2, null);
 
             if (battle.showLanding) {
@@ -2118,10 +2118,10 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
     @Override
     public Point landingPlace() {
         if (planetVisible && battle.showLanding) {
-            int pw = battle.getPlanet().type.spacewar.getWidth();
+            int pw = RenderTools.logicalWidth(battle.getPlanet().type.spacewar);
             int idx = (int)((animationTimer / 2) % commons.spacewar().landingZone.length);
             BufferedImage limg = commons.spacewar().landingZone[idx];
-            Location loc = getSpaceToGridLocationAt(space.width - pw - limg.getWidth() / 2, space.height / 2);
+            Location loc = getSpaceToGridLocationAt(space.width - pw - RenderTools.logicalWidth(limg) / 2, space.height / 2);
             int lx = gridLocationToSpaceX(loc);
             int ly = gridLocationToSpaceY(loc);
             return new Point(lx, ly);
@@ -2206,9 +2206,9 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
             }
             BufferedImage img = e.get();
             drawCenter(img, e.x, e.y, g2);
-            int w = img.getWidth();
+            int w = RenderTools.logicalWidth(img);
             int w2 = w / 2;
-            int h = img.getHeight();
+            int h = RenderTools.logicalHeight(img);
             int h2 = h / 2;
             if (e.selected) {
                 g2.setColor(Color.GREEN);
@@ -2331,21 +2331,21 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
             int sumHeight = 0;
             int count = 0;
             for (SpacewarStructure s : structures) {
-                sumHeight += s.get().getHeight();
+                sumHeight += RenderTools.logicalHeight(s.get());
                 count++;
             }
             double dy = (space.height - sumHeight) * 1.0 / count;
             double y = dy / 2;
             for (SpacewarStructure s : structures) {
                 s.x = x;
-                s.y = y + s.get().getHeight() / 2d;
+                s.y = y + RenderTools.logicalHeight(s.get()) / 2d;
                 s.gridX = getSpaceToGridFractionalX(s.x);
                 s.gridY = getSpaceToGridFractionalY(s.y);
                 if (snapToGrid) {
                     alignToNearestCell(s);
                     addUnitLocation(s);
                 }
-                y += s.get().getHeight() + dy;
+                y += RenderTools.logicalHeight(s.get()) + dy;
             }
         }
     }
@@ -3374,7 +3374,7 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
          * @return true if within
          */
         boolean withinOk(UIMouse e) {
-            return e.within(5, 175, commons.spacewar().layoutOk.getWidth(), commons.spacewar().layoutOk.getHeight());
+            return e.within(5, 175, RenderTools.logicalWidth(commons.spacewar().layoutOk), RenderTools.logicalHeight(commons.spacewar().layoutOk));
         }
         /**
          * Test if mouse is within the layout toggle button.
@@ -3382,7 +3382,7 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
          * @return true if within
          */
         boolean withinLayoutToggle(UIMouse e) {
-            return e.within(103, 175, commons.spacewar().layoutToggle.getWidth(), commons.spacewar().layoutToggle.getHeight());
+            return e.within(103, 175, RenderTools.logicalWidth(commons.spacewar().layoutToggle), RenderTools.logicalHeight(commons.spacewar().layoutToggle));
         }
     }
     /** Set the spacewar time controls. */
@@ -3830,8 +3830,8 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
         BufferedImage targetImg = target.get();
         double dx = ds * Math.cos(obj.angle);
         double dy = ds * Math.sin(obj.angle);
-        double w = targetImg.getWidth();
-        double h = targetImg.getHeight();
+        double w = RenderTools.logicalWidth(targetImg);
+        double h = RenderTools.logicalHeight(targetImg);
         double x0 = target.x - w / 2;
         double x1 = x0 + w;
         double y0 = target.y - h / 2;
@@ -3847,7 +3847,7 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
                 int px = (int)(obj.x + dds * Math.cos(obj.angle));
                 int py = (int)(obj.y + dds * Math.cos(obj.angle));
                 if (tx0 <= px && px < tx1 && ty0 <= py && py < ty1) {
-                    int c = targetImg.getRGB(px - tx0, py - ty0);
+                    int c = targetImg.getRGB((int)((px - tx0) * targetImg.getWidth() / w), (int)((py - ty0) * targetImg.getHeight() / h));
                     if ((c & 0xFF000000) != 0) {
                         obj.x = px;
                         obj.y = py;
@@ -4539,7 +4539,7 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
         } else {
             for (SpacewarStructure s : U.newArrayList(structures)) {
                 if (!isAlly(s, world().players.get(owner))) {
-                    double d = Math.hypot(s.x - target.x, s.y - target.y) - s.get().getWidth() / 2d;
+                    double d = Math.hypot(s.x - target.x, s.y - target.y) - RenderTools.logicalWidth(s.get()) / 2d;
                     if (d <= area) {
                         d = Math.max(0, d);
                         damageTarget(source, s,
@@ -4575,7 +4575,7 @@ public class SpacewarScreen extends ScreenBase implements SpacewarWorld {
             String owner) {
         for (SpacewarStructure s : U.newArrayList(structures)) {
             if (!isAlly(s, world().players.get(owner))) {
-                double d = Math.hypot(s.x - x, s.y - y) - s.get().getWidth() / 2d;
+                double d = Math.hypot(s.x - x, s.y - y) - RenderTools.logicalWidth(s.get()) / 2d;
                 if (d <= area) {
                     if (area > 0) {
                         d = Math.max(0, d);

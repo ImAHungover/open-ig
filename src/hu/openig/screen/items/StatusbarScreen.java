@@ -24,6 +24,7 @@ import hu.openig.model.SelectionMode;
 import hu.openig.model.SoundType;
 import hu.openig.model.VideoMessage;
 import hu.openig.model.World;
+import hu.openig.render.RenderTools;
 import hu.openig.render.TextRenderer;
 import hu.openig.screen.ScreenBase;
 import hu.openig.screen.panels.NotificationHistory;
@@ -415,7 +416,7 @@ public class StatusbarScreen extends ScreenBase {
             String desc = get(achievementShowing + ".desc");
 
             int w = Math.max(commons.text().getTextWidth(14, label), commons.text().getTextWidth(10, desc));
-            int aw = commons.common().achievement.getWidth();
+            int aw = RenderTools.logicalWidth(commons.common().achievement);
             w += 15 + aw;
             g2.clipRect(0, 20, w, ACHIEVEMENT_SIZE - achievementDescent);
 
@@ -425,7 +426,7 @@ public class StatusbarScreen extends ScreenBase {
             g2.setColor(Color.GRAY);
             g2.drawRect(0, 20, w - 1, bottom - 1);
 
-            g2.drawImage(commons.common().achievement, 5, 20 + bottom - 48, null);
+            RenderTools.drawImageLogical(g2, commons.common().achievement, 5, 20 + bottom - 48);
             commons.text().paintTo(g2, 10 + aw, 20 + bottom - 45, 14, TextRenderer.YELLOW, label);
             commons.text().paintTo(g2, 10 + aw, 20 + bottom - 20, 10, TextRenderer.LIGHT_BLUE, desc);
 

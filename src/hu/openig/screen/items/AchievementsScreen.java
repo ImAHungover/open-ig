@@ -513,7 +513,7 @@ public class AchievementsScreen extends ScreenBase {
             earned.location(counts.x + counts.width + 25, counts.y);
             unearned.location(earned.x + earned.width + 25, earned.y);
 
-            int iconWidth = commons.common().achievement.getWidth();
+            int iconWidth = RenderTools.logicalWidth(commons.common().achievement);
             int y = r.y;
             for (int i = achievementIndex; i < achList.size() && i < achievementIndex + achievementCount; i++) {
                 AchievementEntry ae = achList.get(i);
@@ -527,7 +527,7 @@ public class AchievementsScreen extends ScreenBase {
                     img = commons.common().achievementGrayed;
                     color = 0xFFC0C0C0;
                 }
-                g2.drawImage(img, r.x, y, null);
+                RenderTools.drawImageLogical(g2, img, r.x, y);
                 commons.text().paintTo(g2, r.x + iconWidth + 10, y, 14, color, get(ae.title));
                 int y1 = y + 20;
 

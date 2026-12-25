@@ -15,6 +15,7 @@ import hu.openig.core.Img;
 import hu.openig.core.CursorResource;
 import hu.openig.model.Cursors;
 import hu.openig.model.ResourceLocator;
+import hu.openig.render.RenderTools;
 import hu.openig.render.GenericMediumButton;
 
 import java.awt.AlphaComposite;
@@ -278,6 +279,7 @@ public class CommonGFX {
         disabledPattern.setRGB(0, 0, 3, 3, disabled, 0, 3);
 
         achievementGrayed = new BufferedImage(achievement.getWidth(), achievement.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        RenderTools.registerLogicalSize(achievementGrayed, RenderTools.logicalWidth(achievement), RenderTools.logicalHeight(achievement));
         Graphics2D g2 = achievementGrayed.createGraphics();
         g2.drawImage(achievement, 0, 0, null);
         g2.setComposite(AlphaComposite.SrcOver.derive(0.5f));
@@ -299,9 +301,9 @@ public class CommonGFX {
     public void drawInfoEmpty(Graphics2D g2, int x, int y) {
         g2.setColor(Color.BLACK);
         g2.fillRect(x, y, 620, 420);
-        g2.drawImage(infoEmptyTop, x, y, null);
-        g2.drawImage(infoEmptyLeft, x, y, null);
-        g2.drawImage(infoEmptyRight, x + 618, y, null);
-        g2.drawImage(infoEmptyBottom, x, y + 418, null);
+        RenderTools.drawImageLogical(g2, infoEmptyTop, x, y);
+        RenderTools.drawImageLogical(g2, infoEmptyLeft, x, y);
+        RenderTools.drawImageLogical(g2, infoEmptyRight, x + 618, y);
+        RenderTools.drawImageLogical(g2, infoEmptyBottom, x, y + 418);
     }
 }

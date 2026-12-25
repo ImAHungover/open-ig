@@ -312,7 +312,7 @@ public class ProfileScreen extends ScreenBase {
             final ProfileLabel pl = new ProfileLabel(p);
             pl.hoverColor(TextRenderer.YELLOW);
             pl.location(0, y);
-            pl.width = profileScroll.width - commons.database().arrowUp[0].getWidth() - 10;
+            pl.width = profileScroll.width - RenderTools.logicalWidth(commons.database().arrowUp[0]) - 10;
             pl.height = 20;
 
             profilesListPanel.add(pl);

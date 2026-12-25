@@ -13,6 +13,7 @@ import hu.openig.core.Btn3;
 import hu.openig.core.Img;
 import hu.openig.model.ResourceLocator;
 
+import hu.openig.render.RenderTools;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -109,11 +110,11 @@ public class InfoGFX {
     public void drawInfoPanel(Graphics2D g2, int x, int y) {
         g2.setColor(Color.BLACK);
         g2.fillRect(x, y, 620, 420);
-        g2.drawImage(baseTop, x, y, null);
-        g2.drawImage(baseLeft, x, y, null);
-        g2.drawImage(baseMiddle, x + 413, y, null);
-        g2.drawImage(baseRight, x + 618, y, null);
-        g2.drawImage(baseDivider1, x + 413, y + 28, null);
-        g2.drawImage(baseDivider2, x + 413, y + 209, null);
+        RenderTools.drawImageLogical(g2, baseTop, x, y);
+        RenderTools.drawImageLogical(g2, baseLeft, x, y);
+        RenderTools.drawImageLogical(g2, baseMiddle, x + 413, y);
+        RenderTools.drawImageLogical(g2, baseRight, x + 618, y);
+        RenderTools.drawImageLogical(g2, baseDivider1, x + 413, y + 28);
+        RenderTools.drawImageLogical(g2, baseDivider2, x + 413, y + 209);
     }
 }

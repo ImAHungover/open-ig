@@ -273,10 +273,10 @@ public class TradeScreen extends ScreenBase {
 
         g2.setColor(Color.BLACK);
         g2.fillRect(base.x, base.y, 620, 420);
-        g2.drawImage(commons.info().baseTop, base.x, base.y, null);
-        g2.drawImage(commons.info().baseLeft, base.x, base.y, null);
-        g2.drawImage(commons.info().baseMiddle, base.x + 413, base.y, null);
-        g2.drawImage(commons.info().baseDivider1, base.x + 413, base.y + 28, null);
+        RenderTools.drawImageLogical(g2, commons.info().baseTop, base.x, base.y);
+        RenderTools.drawImageLogical(g2, commons.info().baseLeft, base.x, base.y);
+        RenderTools.drawImageLogical(g2, commons.info().baseMiddle, base.x + 413, base.y);
+        RenderTools.drawImageLogical(g2, commons.info().baseDivider1, base.x + 413, base.y + 28);
         g2.drawImage(commons.info().baseDivider2, base.x + 2, base.y + 355, 411, 2, null);
 
         int nameColumn = 7;
@@ -424,7 +424,7 @@ public class TradeScreen extends ScreenBase {
             image.tooltip(null);
         }
 
-        g2.drawImage(commons.info().baseRight, base.x + 618, base.y, null);
+        RenderTools.drawImageLogical(g2, commons.info().baseRight, base.x + 618, base.y);
 
         deliverTo.visible(deliverToVisible);
         planets.visible(deliverToVisible);
@@ -434,7 +434,7 @@ public class TradeScreen extends ScreenBase {
 
         if (planets.itemCount() == 0 && deliverToVisible) {
             BufferedImage img = commons.equipment().noSpaceport;
-            g2.drawImage(img, planets.x + (planets.width - img.getWidth()) / 2, planets.y + 3, null);
+            RenderTools.drawImageLogical(g2, img, planets.x + (planets.width - RenderTools.logicalWidth(img)) / 2, planets.y + 3);
         }
 
         g2.setTransform(savea);

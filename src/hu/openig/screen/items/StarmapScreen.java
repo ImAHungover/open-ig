@@ -1508,9 +1508,9 @@ public class StarmapScreen extends ScreenBase {
             AffineTransform save1 = g2.getTransform();
             g2.translate(rightPanel.x, rightPanel.y);
 
-            g2.drawImage(commons.starmap().panelVerticalSeparator, planetFleetSplitterRect.x, planetFleetSplitterRect.y, null);
-            g2.drawImage(commons.starmap().panelVerticalSeparator, zoomingPanel.x, zoomingPanel.y - 2, null);
-            g2.drawImage(commons.starmap().panelVerticalSeparator, buttonsPanel.x, buttonsPanel.y - 2, null);
+            RenderTools.drawImageLogical(g2, commons.starmap().panelVerticalSeparator, planetFleetSplitterRect.x, planetFleetSplitterRect.y);
+            RenderTools.drawImageLogical(g2, commons.starmap().panelVerticalSeparator, zoomingPanel.x, zoomingPanel.y - 2);
+            RenderTools.drawImageLogical(g2, commons.starmap().panelVerticalSeparator, buttonsPanel.x, buttonsPanel.y - 2);
 
             Shape save2 = g2.getClip();
             g2.clipRect(planetsList.x, planetsList.y, planetsList.width, planetsList.height);
@@ -1634,7 +1634,7 @@ public class StarmapScreen extends ScreenBase {
                 BufferedImage msi = commons.starmap().militarySpaceportIcon;
                 int msix = (int)(x0 + d / 2d - RenderTools.logicalWidth(msi) / 2d); // xt - msi.getWidth() - 1;
                 int msiy = yt + nameFontSize + 2;
-                g2.drawImage(msi, msix , msiy, null);
+                RenderTools.drawImageLogical(g2, msi, msix , msiy);
             }
 
             planetProblemsScratch.clear();
@@ -1695,10 +1695,10 @@ public class StarmapScreen extends ScreenBase {
                     default:
                     }
                     if (ps.hasProblem(pp)) {
-                        g2.drawImage(icon, (int)(starmapRect.x + p.x * zoom - w / 2d + i * 11), y0 - 13, null);
+                        RenderTools.drawImageLogical(g2, icon, (int)(starmapRect.x + p.x * zoom - w / 2d + i * 11), y0 - 13);
                     } else
                     if (ps.hasWarning(pp)) {
-                        g2.drawImage(iconDark, (int)(starmapRect.x + p.x * zoom - w / 2d + i * 11), y0 - 13, null);
+                        RenderTools.drawImageLogical(g2, iconDark, (int)(starmapRect.x + p.x * zoom - w / 2d + i * 11), y0 - 13);
 
                     }
                     i++;
@@ -2974,7 +2974,7 @@ public class StarmapScreen extends ScreenBase {
             double rx = (x + Math.cos(angle) * radius) * zoom + starmapRect.x;
             double ry = (y + Math.sin(angle) * radius) * zoom + starmapRect.y;
 
-            g2.drawImage(radarDot, (int)rx, (int)ry, null);
+            RenderTools.drawImageLogical(g2, radarDot, (int)rx, (int)ry);
 
             angle += dangle;
         }
@@ -3071,7 +3071,7 @@ public class StarmapScreen extends ScreenBase {
             g2.fill(radarCache.radarArea);
         }
         for (Point p : radarCache.dots) {
-            g2.drawImage(radarDot, p.x, p.y, null);
+            RenderTools.drawImageLogical(g2, radarDot, p.x, p.y);
         }
         g2.translate(-starmapRect.x, -starmapRect.y);
     }

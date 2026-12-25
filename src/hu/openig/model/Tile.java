@@ -75,6 +75,9 @@ public class Tile {
         // use ARGB images for the base
         this.image = new int[this.pixelWidth * this.pixelHeight];
         image.getRGB(0, 0, this.pixelWidth, this.pixelHeight, this.image, 0, this.pixelWidth);
+        if (hdScale > 1) {
+            hardenEdges(this.image, this.pixelWidth);
+        }
         if (WORK.get()[0].length < this.image.length) {
             WORK.get()[0] = new int[this.image.length];
         }
@@ -85,6 +88,59 @@ public class Tile {
             this.lightMap = null;
         }
         prepareStripCache();
+    }
+    /**
+     * Make the soft edge pixels of a HD image fully solid or fully transparent, because
+     * the light computation draws every non-transparent pixel as solid. The upscaled edges
+     * are faded to black, therefore, they take the color of their solid neighbors.
+     * @param pixels the ARGB pixels to change in place
+     * @param width the image width in pixels
+     */
+    static void hardenEdges(int[] pixels, int width) {
+        int[] src = pixels.clone();
+        for (int i = 0; i < src.length; i++) {
+            int a = src[i] >>> 24;
+            if (a < 32) {
+                pixels[i] = 0;
+            } else if (a < 240) {
+                int r = 0;
+                int g = 0;
+                int b = 0;
+                int n = 0;
+                for (int y = Math.max(0, i / width - 2); y <= Math.min(src.length / width - 1, i / width + 2); y++) {
+                    for (int x = Math.max(0, i % width - 2); x <= Math.min(width - 1, i % width + 2); x++) {
+                        int c = src[y * width + x];
+                        if ((c >>> 24) >= 240) {
+                            r += (c >> 16) & 0xFF;
+                            g += (c >> 8) & 0xFF;
+                            b += c & 0xFF;
+                            n++;
+                        }
+                    }
+                }
+                pixels[i] = n == 0 ? 0 : 0xFF000000 | (r / n << 16) | (g / n << 8) | (b / n);
+            }
+        }
+    }
+    /**
+     * Put a light pixel over a base pixel. Soft HD light pixels are already faded to black.
+     * @param base the base ARGB color
+     * @param light the light ARGB color
+     * @return the combined color
+     */
+    static int addLight(int base, int light) {
+        int a = light >>> 24;
+        if (a == 255) {
+            return light;
+        }
+        if ((base >>> 24) == 0) {
+            return base;
+        }
+        int b = 255 - a;
+        return 0xFF000000
+        | (Math.min(255, ((light >> 16) & 0xFF) + ((base >> 16) & 0xFF) * b / 255) << 16)
+        | (Math.min(255, ((light >> 8) & 0xFF) + ((base >> 8) & 0xFF) * b / 255) << 8)
+        | Math.min(255, (light & 0xFF) + (base & 0xFF) * b / 255);
     }
     /**
      * Create a run-length encoded light map from the sparse buffered image.
@@ -132,6 +188,17 @@ public class Tile {
      */
     public Tile copy() {
         return new Tile(this);
+    }
+    /**
+     * Check if the image is solid at a 1x position; positions outside are moved to the nearest edge.
+     * @param x the x coordinate in 1x pixels
+     * @param y the y coordinate in 1x pixels
+     * @return true if not transparent
+     */
+    public boolean isOpaque(int x, int y) {
+        int px = Math.max(0, Math.min(x, imageWidth - 1)) * hdScale;
+        int py = Math.max(0, Math.min(y, imageHeight - 1)) * hdScale;
+        return (image[py * pixelWidth + px] & 0xFF000000) != 0;
     }
     /**
      * Get a strip of the cached image.
@@ -207,7 +274,7 @@ public class Tile {
         }
         if (lightMap != null && alpha <= LIGHT_THRESHOLD) {
             for (int i = 0; i < lightMap.length; i += 2) {
-                w[lightMap[i]] = lightMap[i + 1];
+                w[lightMap[i]] = addLight(w[lightMap[i]], lightMap[i + 1]);
             }
         }
     }

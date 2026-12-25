@@ -9,9 +9,11 @@
 package hu.openig.gfx;
 
 import hu.openig.model.ResourceLocator;
+import hu.openig.render.RenderTools;
 import hu.openig.utils.ImageUtils;
 
 import java.awt.image.BufferedImage;
+import java.util.Arrays;
 
 /**
  * The database graphics manager.
@@ -56,31 +58,13 @@ public class DatabaseGFX {
     public DatabaseGFX load(ResourceLocator rl) {
         background = rl.getImage("database/database_background");
 
-        BufferedImage arrows = rl.getImage("database/arrow_updown");
+        BufferedImage[] arrows = rl.getAnimation("database/arrow_updown", 34, -1);
+        arrowDown = Arrays.copyOfRange(arrows, 0, 3);
+        arrowUp = Arrays.copyOfRange(arrows, 3, 6);
 
-        arrowDown = new BufferedImage[] {
-            ImageUtils.newSubimage(arrows, 0 * 34, 0, 34, 45),
-
-            ImageUtils.newSubimage(arrows, 1 * 34, 0, 34, 45),
-
-            ImageUtils.newSubimage(arrows, 2 * 34, 0, 34, 45),
-
-        };
-        arrowUp = new BufferedImage[] {
-            ImageUtils.newSubimage(arrows, 3 * 34, 0, 34, 45),
-
-            ImageUtils.newSubimage(arrows, 4 * 34, 0, 34, 45),
-
-            ImageUtils.newSubimage(arrows, 5 * 34, 0, 34, 45),
-
-        };
         BufferedImage edges = rl.getImage("database/picture_edge");
-        pictureEdge = new BufferedImage[] {
-            ImageUtils.newSubimage(edges, 0 * 18, 0 * 18, 18, 18),
-            ImageUtils.newSubimage(edges, 1 * 18, 0 * 18, 18, 18),
-            ImageUtils.newSubimage(edges, 0 * 18, 1 * 18, 18, 18),
-            ImageUtils.newSubimage(edges, 1 * 18, 1 * 18, 18, 18),
-        };
+        BufferedImage[][] corners = ImageUtils.split(edges, edges.getWidth() / 2, edges.getHeight() / 2);
+        pictureEdge = new BufferedImage[] { corners[0][0], corners[0][1], corners[1][0], corners[1][1] };
         int n = 5;
         recordMessage = new BufferedImage[n];
         colorScaleImage(rl.getImage("database/record_message"), recordMessage);
@@ -149,6 +133,7 @@ public class DatabaseGFX {
                 dst.setRGB(j, i, c);
             }
         }
+        RenderTools.registerLogicalSize(dst, RenderTools.logicalWidth(src), RenderTools.logicalHeight(src));
         return dst;
     }
     /**

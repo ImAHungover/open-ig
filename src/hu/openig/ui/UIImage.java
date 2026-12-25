@@ -80,21 +80,21 @@ public class UIImage extends UIComponent {
                 RenderTools.drawImageFitted(g2, image, 0, 0, width, height);
             } else
             if (center) {
-                if (width > 0 && height > 0 && (image.getWidth() > width || image.getHeight() > height)) {
+                if (width > 0 && height > 0 && (RenderTools.logicalWidth(image) > width || RenderTools.logicalHeight(image) > height)) {
                     RenderTools.drawImageAspectFitted(g2, image, 0, 0, width, height);
                 } else {
-                    int dx = (width - image.getWidth()) / 2;
-                    int dy = (height - image.getHeight()) / 2;
-                    g2.drawImage(image, dx, dy, null);
+                    int dx = (width - RenderTools.logicalWidth(image)) / 2;
+                    int dy = (height - RenderTools.logicalHeight(image)) / 2;
+                    RenderTools.drawImageLogical(g2, image, dx, dy);
                 }
             } else
             if (scale) {
                 RenderTools.drawImageAspectFitted(g2, image, 0, 0, width, height);
             } else {
-                if (width > 0 && height > 0 && (image.getWidth() > width || image.getHeight() > height)) {
+                if (width > 0 && height > 0 && (RenderTools.logicalWidth(image) > width || RenderTools.logicalHeight(image) > height)) {
                     RenderTools.drawImageFitted(g2, image, 0, 0, width, height);
                 } else {
-                    g2.drawImage(image, 0, 0, null);
+                    RenderTools.drawImageLogical(g2, image, 0, 0);
                 }
             }
         }

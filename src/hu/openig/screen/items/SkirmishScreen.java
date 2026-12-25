@@ -2245,8 +2245,8 @@ public class SkirmishScreen extends ScreenBase {
                     int w0 = width;
                     int h0 = height;
                     if (image() != null) {
-                        w0 = image().getWidth();
-                        h0 = image().getHeight();
+                        w0 = RenderTools.logicalWidth(image());
+                        h0 = RenderTools.logicalHeight(image());
                     }
                     g2.setColor(Color.WHITE);
                     int sx = -1;
@@ -2302,8 +2302,8 @@ public class SkirmishScreen extends ScreenBase {
                     int w0 = width;
                     int h0 = height;
                     if (image() != null) {
-                        w0 = image().getWidth();
-                        h0 = image().getHeight();
+                        w0 = RenderTools.logicalWidth(image());
+                        h0 = RenderTools.logicalHeight(image());
                     }
                     PlanetCandidate selected = null;
                     double bestDistance = 0;
@@ -2428,7 +2428,7 @@ public class SkirmishScreen extends ScreenBase {
 
                 gg.setSeed(galaxySeed);
                 gg.setPlanetCount(count);
-                gg.setSize(backgroundImage.image().getWidth(), backgroundImage.image().getHeight());
+                gg.setSize(RenderTools.logicalWidth(backgroundImage.image()), RenderTools.logicalHeight(backgroundImage.image()));
                 gg.setMinDensity(World.MIN_PLANET_DENSITY);
 
                 List<String> singleNames = new ArrayList<>();

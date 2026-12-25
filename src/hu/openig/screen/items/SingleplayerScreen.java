@@ -411,10 +411,10 @@ public class SingleplayerScreen extends ScreenBase {
             commons.text().paintTo(g2, campaignList.x + 10, y + 2, 14, color, gd.getTitle(rl.language));
             y += 20;
         }
-        g2.drawImage(commons.database().pictureEdge[0], pictureRect.x, pictureRect.y, null);
-        g2.drawImage(commons.database().pictureEdge[1], pictureRect.x + pictureRect.width - commons.database().pictureEdge[1].getWidth(), pictureRect.y, null);
-        g2.drawImage(commons.database().pictureEdge[2], pictureRect.x, pictureRect.y + pictureRect.height - commons.database().pictureEdge[2].getHeight(), null);
-        g2.drawImage(commons.database().pictureEdge[3], pictureRect.x + pictureRect.width - commons.database().pictureEdge[3].getWidth(), pictureRect.y + pictureRect.height - commons.database().pictureEdge[3].getHeight(), null);
+        RenderTools.drawImageLogical(g2, commons.database().pictureEdge[0], pictureRect.x, pictureRect.y);
+        RenderTools.drawImageLogical(g2, commons.database().pictureEdge[1], pictureRect.x + pictureRect.width - RenderTools.logicalWidth(commons.database().pictureEdge[1]), pictureRect.y);
+        RenderTools.drawImageLogical(g2, commons.database().pictureEdge[2], pictureRect.x, pictureRect.y + pictureRect.height - RenderTools.logicalHeight(commons.database().pictureEdge[2]));
+        RenderTools.drawImageLogical(g2, commons.database().pictureEdge[3], pictureRect.x + pictureRect.width - RenderTools.logicalWidth(commons.database().pictureEdge[3]), pictureRect.y + pictureRect.height - RenderTools.logicalHeight(commons.database().pictureEdge[3]));
 
         commons.text().paintTo(g2, descriptionRect.x + 1, descriptionRect.y - 24, 20, 0xFF000000, get("singleplayer.description"));
         commons.text().paintTo(g2, descriptionRect.x, descriptionRect.y - 25, 20, 0xFFFFFF00, get("singleplayer.description"));

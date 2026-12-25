@@ -11,6 +11,7 @@ package hu.openig.screen.panels;
 import hu.openig.model.BattleProjectile.Mode;
 import hu.openig.model.SpacewarStructure;
 import hu.openig.model.SpacewarWeaponPort;
+import hu.openig.render.RenderTools;
 import hu.openig.render.TextRenderer;
 import hu.openig.render.TextRenderer.TextSegment;
 import hu.openig.screen.CommonResources;
@@ -424,9 +425,8 @@ public final class SpacewarSelectionCell {
         double scale = Math.min(
                 1.0 * MAX_IMAGE / imageContent.width,
                 1.0 * MAX_IMAGE / imageContent.height);
-        if (scale > 1) {
-            scale = 1;
-        }
+        // never enlarge beyond the 1x size of the ship
+        scale = Math.min(scale, 1.0 * RenderTools.logicalWidth(image) / image.getWidth());
         iconDrawW = Math.max(1, (int)(imageContent.width * scale));
         iconDrawH = Math.max(1, (int)(imageContent.height * scale));
     }

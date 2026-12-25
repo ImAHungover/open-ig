@@ -108,9 +108,9 @@ public class VideoScreen extends ScreenBase {
     public void onInitialize() {
         origin = new Rectangle(0, 0,
 
-                commons.common().infoEmptyTop.getWidth(),
+                RenderTools.logicalWidth(commons.common().infoEmptyTop),
 
-                commons.common().infoEmptyLeft.getHeight());
+                RenderTools.logicalHeight(commons.common().infoEmptyLeft));
 
         scrollUpButton = new UIImageButton(commons.database().arrowUp);
         scrollUpButton.setHoldDelay(100);

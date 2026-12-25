@@ -8,6 +8,7 @@
 
 package hu.openig.model;
 
+import hu.openig.render.RenderTools;
 import java.awt.image.BufferedImage;
 import java.util.Objects;
 
@@ -54,7 +55,7 @@ public class GroundwarExplosion {
      * @return true if within
      */
     public boolean within(int px, int py, int pw, int ph) {
-        int s = get().getWidth();
+        int s = RenderTools.logicalWidth(get());
         int ax0 = (int)(x - s / 2d);
         int ax1 = ax0 + s - 1;
         int ay0 = (int)(y - s / 2d);

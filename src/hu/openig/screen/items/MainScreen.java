@@ -236,8 +236,8 @@ public class MainScreen extends ScreenBase {
 
         RenderTools.setInterpolation(g2, true);
         BufferedImage tli = commons.background().openigTextLogo;
-        int tliw = tli.getWidth() * 3 / 4;
-        int tlih = tli.getHeight() * 3 / 4;
+        int tliw = RenderTools.logicalWidth(tli) * 3 / 4;
+        int tlih = RenderTools.logicalHeight(tli) * 3 / 4;
         int tlw = (w - tliw) / 2;
         g2.drawImage(tli, tlw, 8, tliw, tlih, null);
         RenderTools.setInterpolation(g2, false);

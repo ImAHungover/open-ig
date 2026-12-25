@@ -9,6 +9,7 @@
 package hu.openig.model;
 
 import hu.openig.core.Location;
+import hu.openig.render.RenderTools;
 
 import java.awt.Rectangle;
 import java.awt.geom.Point2D;
@@ -43,8 +44,8 @@ public class ExplorationMap {
         if (maxCellSize < 1) {
             maxCellSize = 1;
         }
-        int w = p.world.galaxyModel.map.getWidth();
-        int h = p.world.galaxyModel.map.getHeight();
+        int w = RenderTools.logicalWidth(p.world.galaxyModel.map);
+        int h = RenderTools.logicalHeight(p.world.galaxyModel.map);
         rows = (int)Math.ceil(h * 1.0 / maxCellSize);
         columns = (int)Math.ceil(w * 1.0 / maxCellSize);
         cellWidth = 1d * w / columns;

@@ -50,7 +50,7 @@ public class TestScreen extends ScreenBase {
     boolean paused;
     @Override
     public void onInitialize() {
-        base.setSize(commons.background().test.getWidth(), commons.background().test.getHeight());
+        base.setSize(RenderTools.logicalWidth(commons.background().test), RenderTools.logicalHeight(commons.background().test));
 
         questionScroll = new QuestionScroll();
 
@@ -165,7 +165,7 @@ public class TestScreen extends ScreenBase {
         AffineTransform savea = scaleDraw(g2, base, margin());
 
         RenderTools.darkenAround(base, width, height, g2, 0.5f, true);
-        g2.drawImage(commons.background().test, base.x, base.y, null);
+        RenderTools.drawImageLogical(g2, commons.background().test, base.x, base.y);
 
         done.enabled(isFilled());
         scrollUp.visible(questionScroll.mayScrollUp());
